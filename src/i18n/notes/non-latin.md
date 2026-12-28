@@ -207,3 +207,47 @@ A second pass by another machine reviewer, reading each string back into English
 | zh-Hans | `share.taxIncluded` | 含税 {value} | 含{value}税 | Same as line.taxIncludes |
 | zh-Hans | `share.pay` | 实付 | 应付 | 实付 means "actually paid", which a calculation cannot claim |
 | ar | `deals.about` | النسب تمثل التوفير الفعلي على كل ما تأخذه. | النسب تمثّل التوفير الفعلي على كل ما تأخذه. | Missing shadda on تمثّل |
+
+## Added when the languages were wired up
+
+Written the same way as the rest, and not seen by a native speaker: `app.shortName`, `app.description`, `menu.language`, `line.offFound`, the thirteen `province.*` names, and in zh-Hans `line.zhe`, `line.zheExtra`, `line.zheFound` and the `zhe.*` strings. zh-Hans `hint.save`, `total.spokenSaved`, `deals.percentOff`, `deals.part` and `keys.unit` changed as the 折 section above sets out.
+
+## Changed for space
+
+No wording was shortened. Where a line was too wide the layout changed instead: Hindi and Arabic put the price per item above a large total.
+
+## Text pages (src/content)
+
+Machine-drafted, not native-checked. Same politeness levels and glossary as the app. Example lines are written as the calculator shows them (zh-Hans in 折: `7折`, `折上8折`, `相当于5.6折`; captions and prose carry the 减30% reading). In zh-Hans and in idioms ("第二件半价", "2点目半額") the digits therefore differ from English; the amounts do not. Arabic prose says دولار / يورو, example amounts use the calculator's `US$` / `€`, and the price × quantity label uses a bare `$` because `US$ × 2` reorders in right-to-left text without isolation.
+
+Android install wording is from Google's Chrome help (answer 9658361): ja インストールしてショートカットを作成, zh-Hans 安装并创建快捷方式, hi इंस्टॉल करें और शॉर्टकट बनाएं, ar التثبيت وإنشاء اختصار. The older "Install app" labels are from general knowledge. "Share" is Apple's: ja 共有, zh-Hans 共享, hi शेयर करें, ar مشاركة.
+
+### Lowest confidence, per language
+
+**hi**
+1. `stacked-discounts` `title`, `heading` (छूट पर छूट): is that what people search and say?
+2. `help` `roundingTitle`, `roundingText` (राउंडिंग, मुद्रा की सबसे छोटी इकाई)
+3. `sales-tax` `includedText` (the divide-by-100-plus-rate sentence)
+4. `bogo` `intro`, `setText`
+5. `sales-tax` `title` (सेल्स टैक्स और VAT कैलकुलेशन) as a search phrase
+
+**ja**
+1. `sales-tax` `intro`, `title` (explaining tax added at the till; 外税 / 内税)
+2. `bogo` `title`, `heading` (1点買うと1点無料 as a search phrase; まとめ買い割引 may be searched more)
+3. `bogo` `setText`
+4. `stacked-discounts` `title` (割引の重ねがけ)
+5. `help` `backwardsChoices` (bold label run straight into the sentence)
+
+**zh-Hans**
+1. `stacked-discounts` `whyText`, `example` (percent off and 折 side by side)
+2. `bogo` savings lines with 约…折
+3. `sales-tax` `title` (含税价计算) as a search phrase
+4. `privacy` `hostTitle`, `hostText` (网站托管方)
+5. `help` `buttons.0` (折 / % / ¥ explanation)
+
+**ar**
+1. `sales-tax` and `bogo` example lines in right-to-left layout (amounts, %, ×)
+2. `help` `keyboard` (key names and the pasted-price example mixed with Arabic)
+3. `bogo` `title`, `heading`, `halfTitle` (اشترِ 1 واحصل على 1)
+4. `stacked-discounts` `title` (الخصم فوق الخصم) as a search phrase
+5. `help` `roundingText`
