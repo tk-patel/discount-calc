@@ -1,0 +1,21 @@
+{
+  "title": "Privacidad",
+  "description": "Tus precios nunca salen de tu teléfono. Sin cookies, sin anuncios, sin rastreo y sin cuenta.",
+  "lead": "**Tus precios nunca salen de tu teléfono.**",
+  "intro": "Todas las cuentas se hacen en tu propio dispositivo. No hay cuenta de usuario y no hay cookies, anuncios ni rastreo. La calculadora no te pide tu ubicación. Deduce tu país a partir de tu zona horaria y tus ajustes de idioma, y puedes cambiarlo.",
+  "savedTitle": "Qué se guarda en tu dispositivo",
+  "saved": [
+    "Tu último cálculo, que reaparece si vuelves antes de una hora",
+    "Tu país y tu provincia, si los eliges",
+    "Tu idioma, si eliges uno",
+    "Para cada país, tu tasa de impuesto y si se añade o ya está incluido",
+    "Cuántas veces has abierto la calculadora, y si ya te ha sugerido añadirla a tu pantalla de inicio"
+  ],
+  "savedText": "Esto se guarda en el almacenamiento de tu navegador para que no tengas que escribirlo otra vez. No se envía a nadie. Tu navegador también guarda una copia de las propias páginas para que funcionen sin señal.",
+  "clearTitle": "Cómo borrarlo",
+  "clearText": "Abre los ajustes de tu navegador y elimina los datos de este sitio web. Si añadiste la calculadora a la pantalla de inicio de un iPhone o iPad, al eliminar su icono se eliminan sus datos.",
+  "hostTitle": "Qué ve el servidor web",
+  "hostText": "Como con cualquier sitio web, el ordenador que te envía estas páginas ve peticiones normales: qué página se pidió, cuándo, desde qué dirección de internet y con qué navegador. Nunca ve tus precios.",
+  "shareTitle": "Enlaces para compartir",
+  "shareText": "Un enlace para compartir lleva el cálculo después de un signo **#**. Los navegadores no envían esa parte al servidor web. Cualquier persona a quien le des el enlace puede ver los precios que contiene, y también la aplicación con la que lo envíes."
+}

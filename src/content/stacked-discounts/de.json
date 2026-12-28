@@ -1,0 +1,34 @@
+{
+  "title": "Rabatt auf Rabatt berechnen",
+  "heading": "Rabatt auf Rabatt: 30 % und 20 % sind 44 %",
+  "description": "Warum man zwei Rabatte nicht addiert: 30 % und dann 20 % extra sind 44 % Rabatt, nicht 50 %.",
+  "intro": "Auf einem Schild steht „30 % Rabatt, 20 % extra an der Kasse“. Man liest leicht 50 % Rabatt. Tatsächlich sind es 44 %.",
+  "whyTitle": "Warum man die beiden nicht addiert",
+  "whyText": "Der zweite Rabatt wird vom reduzierten Preis abgezogen, nicht vom ursprünglichen. Nach 30 % Rabatt bleiben 70 % des Preises. Weitere 20 % nehmen ein Fünftel dieser 70 % weg, also 14 % des ursprünglichen Preises. 30 % plus 14 % sind 44 %.",
+  "exampleTitle": "Rechenbeispiel",
+  "example": {
+    "caption": "Ein Preis von 80,00 $ mit 8,25 % Sales Tax, die an der Kasse dazukommt",
+    "lines": [
+      [
+        "Preis",
+        "80,00 $"
+      ],
+      [
+        "30 % Rabatt",
+        "−24,00 $"
+      ],
+      [
+        "Extra 20 % Rabatt",
+        "−11,20 $"
+      ],
+      [
+        "Steuer 8,25 % auf 44,80 $",
+        "+3,70 $"
+      ]
+    ],
+    "total": "48,50 $",
+    "saving": "Sie sparen 35,20 $, 44 %"
+  },
+  "moneyTitle": "Prozentrabatt und Geldrabatt",
+  "moneyText": "Zwei Prozentsätze ergeben in beiden Reihenfolgen dieselbe Summe. Ein Prozentsatz und ein fester Betrag nicht. Bei 80,00 $ bleiben 54,00 $, wenn man erst 20 % und dann 10 $ abzieht. Zieht man erst 10 $ und dann 20 % ab, bleiben 56,00 $. Der Rechner zieht Rabatte von oben nach unten ab und bietet an, sie zu tauschen, wenn die Reihenfolge die Summe ändert."
+}

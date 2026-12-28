@@ -1,0 +1,44 @@
+{
+  "title": "Hilfe",
+  "description": "So nutzen Sie den Rabattrechner: Rundung, Rückwärtsrechnen, Tastaturbedienung und Speichern auf dem Handy.",
+  "quickTitle": "Der schnelle Weg",
+  "quickSteps": [
+    "Preis eingeben.",
+    "Einen Prozentsatz antippen, zum Beispiel 30 %."
+  ],
+  "quickText": "Die Summe ist sofort da. Es gibt keinen Knopf zum Berechnen. Um etwas zu ändern, tippen Sie auf die Zeile im Beleg und geben den neuen Wert ein.",
+  "buttons": [
+    "**+ Rabatt** fügt einen weiteren Rabatt hinzu. Die Taste **% / $** macht daraus einen Geldbetrag, angezeigt mit Ihrem Währungszeichen.",
+    "**+ Angebot** ist für Aktionen wie 1 kaufen, 1 gratis oder 2 zum Festpreis.",
+    "**+ Steuer** fügt einen Steuersatz hinzu. Wo die Preise die Steuer schon enthalten, zeigt der Beleg sie von selbst.",
+    "**Neu** löscht Preis, Rabatte und Angebot und behält Land und Steuer. Sie können das einige Sekunden lang rückgängig machen."
+  ],
+  "roundingTitle": "Rundung, und warum eine Kasse um einen Cent abweichen kann",
+  "roundingText": [
+    "Jede Zeile wird auf die kleinste Einheit Ihrer Währung gerundet (halbe werden aufgerundet), bevor die nächste berechnet wird. So geht der Beleg immer auf. Beispiel: 30 % von 79,99 $ sind 23,997 $, also zeigt die Zeile 24,00 $.",
+    "Ein Geschäft rundet vielleicht erst am Ende oder jeden Artikel einzeln. Seine Summe kann dann um einen Cent von dieser abweichen. Bezahlt wird, was die Kasse anzeigt."
+  ],
+  "taxTitle": "Steuersätze",
+  "taxText": "Ein Steuersatz, den der Rechner für Ihr Land oder Ihre Provinz einträgt, ist nur ein Ausgangspunkt. Sätze ändern sich, und für manche Waren gilt ein niedrigerer Satz. Sie können ihn immer ändern. Wo kein Satz eingetragen ist, wie in den USA, geben Sie den von einem neuen Beleg ein.",
+  "backwardsTitle": "Rückwärts rechnen",
+  "backwardsIntro": "Tippen Sie auf **Zu zahlen**, geben Sie einen Betrag ein und wählen Sie, was berechnet werden soll.",
+  "backwardsChoices": [
+    "**Rabatt in %.** Der Preis war 80,00 $, jetzt ist er 52,00 $. Das sind 35 % Rabatt.",
+    "**Originalpreis.** Sie haben 100,00 $, der Rabatt beträgt 30 % und es kommen 8,25 % Steuer dazu. Sie können sich einen Artikel mit einem Preisschild von 131,97 $ leisten."
+  ],
+  "backwardsText": "„Rabatt in %“ wird angeboten, wenn es einen Preis, kein Angebot und höchstens einen Rabatt gibt. Manche Summen lassen sich nicht genau erreichen. Dann zeigt der Rechner das nächstliegende Ergebnis, markiert mit ≈.",
+  "keyboardTitle": "Mit Tastatur bedienen",
+  "keyboard": [
+    "Geben Sie Ziffern ein, und `.` oder `,` für Dezimalstellen.",
+    "`%` wechselt bei einem Rabatt zwischen Prozent und Betrag.",
+    "`Tab` wechselt zwischen den Bedienelementen. `Enter` geht zur nächsten Zeile.",
+    "`Rücktaste` löscht. `Esc` schließt ein Fenster oder die Angebotszeilen.",
+    "Sie können einen Preis wie $1,299.00 oder 1.299,00 € einfügen."
+  ],
+  "installTitle": "Auf das Handy holen",
+  "install": [
+    "**iPhone oder iPad:** Öffnen Sie den Rechner in Safari, tippen Sie auf „Teilen“ und dann auf „Zu Home-Bildschirm hinzufügen“.",
+    "**Android:** Öffnen Sie den Rechner in Chrome, öffnen Sie das Menü und tippen Sie auf „Installieren und Verknüpfung erstellen“ oder „Zum Startbildschirm hinzufügen“."
+  ],
+  "installText": "Dann öffnet er sich wie jede andere App. Nach dem ersten Besuch funktioniert er auch ohne Empfang. Auf dem iPhone lohnt sich das, weil Safari löschen kann, was eine Website gespeichert hat, wenn Sie sie eine Weile nicht besuchen."
+}

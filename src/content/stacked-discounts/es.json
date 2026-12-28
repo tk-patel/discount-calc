@@ -1,0 +1,34 @@
+{
+  "title": "Descuentos acumulados: calculadora",
+  "heading": "Descuentos acumulados: 30 % más 20 % es un 44 %",
+  "description": "Por qué dos descuentos no se suman: un 30 % y después un 20 % extra son un 44 % de descuento, no un 50 %.",
+  "intro": "Un cartel dice «30 % de descuento y 20 % extra en caja». Es fácil entender un 50 % de descuento. En realidad es un 44 %.",
+  "whyTitle": "Por qué no se suman",
+  "whyText": "El segundo descuento se aplica sobre el precio ya rebajado, no sobre el original. Tras un 30 % de descuento, queda el 70 % del precio. Otro 20 % quita una quinta parte de ese 70 %, que es el 14 % del precio original. 30 % más 14 % es 44 %.",
+  "exampleTitle": "Ejemplo",
+  "example": {
+    "caption": "Un precio de 80,00 $ con un impuesto sobre las ventas del 8,25 % añadido en caja",
+    "lines": [
+      [
+        "Precio",
+        "80,00 $"
+      ],
+      [
+        "Descuento 30 %",
+        "−24,00 $"
+      ],
+      [
+        "Descuento extra 20 %",
+        "−11,20 $"
+      ],
+      [
+        "Impuesto 8,25 % sobre 44,80 $",
+        "+3,70 $"
+      ]
+    ],
+    "total": "48,50 $",
+    "saving": "Ahorras 35,20 $, un 44 %"
+  },
+  "moneyTitle": "Descuento en porcentaje y en dinero",
+  "moneyText": "Dos porcentajes dan el mismo total en cualquier orden. Un porcentaje y una cantidad fija, no. Sobre 80,00 $, quitar un 20 % y después 10 $ deja 54,00 $. Quitar primero 10 $ y después un 20 % deja 56,00 $. La calculadora aplica los descuentos de arriba abajo, y te propone cambiar el orden cuando eso cambia el total."
+}

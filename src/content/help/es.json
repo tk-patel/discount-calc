@@ -1,0 +1,44 @@
+{
+  "title": "Ayuda",
+  "description": "Cómo usar la calculadora de descuentos: redondeo, cálculo al revés, uso con teclado y cómo añadirla al teléfono.",
+  "quickTitle": "La forma rápida",
+  "quickSteps": [
+    "Escribe el precio.",
+    "Toca un porcentaje, por ejemplo 30 %."
+  ],
+  "quickText": "El total aparece al momento. No hay ningún botón para calcular. Para cambiar algo, toca su línea en el recibo y escribe el nuevo valor.",
+  "buttons": [
+    "**+ Descuento** añade otro descuento. La tecla **% / $** lo cambia a una cantidad de dinero y muestra el símbolo de tu moneda.",
+    "**+ Oferta** es para promociones como el 2×1 o 2 por un precio fijo.",
+    "**+ Impuesto** añade una tasa de impuesto. Donde los precios ya incluyen el impuesto, el recibo lo muestra sin que lo pidas.",
+    "**Nuevo** borra el precio, los descuentos y la oferta, y conserva tu país y el impuesto. Puedes deshacerlo durante unos segundos."
+  ],
+  "roundingTitle": "El redondeo, y por qué una caja puede diferir en un céntimo",
+  "roundingText": [
+    "Cada línea se redondea a la unidad más pequeña de tu moneda (la mitad se redondea hacia arriba) antes de calcular la línea siguiente. Así el recibo siempre cuadra. Por ejemplo, el 30 % de 79,99 $ es 23,997 $, así que la línea muestra 24,00 $.",
+    "Una tienda puede redondear solo al final, o redondear cada artículo por separado. Por eso su total puede diferir de este en un céntimo. Lo que pagas es lo que marca la caja."
+  ],
+  "taxTitle": "Tasas de impuestos",
+  "taxText": "La tasa que la calculadora rellena para tu país o provincia es solo un punto de partida. Las tasas cambian y algunos productos tienen una tasa reducida. Siempre puedes modificarla. Donde no viene ninguna tasa, como en Estados Unidos, escribe la de un recibo reciente.",
+  "backwardsTitle": "Calcular al revés",
+  "backwardsIntro": "Toca **A pagar**, escribe una cantidad y elige qué calcular.",
+  "backwardsChoices": [
+    "**% de descuento.** El precio era 80,00 $ y ahora es 52,00 $. Es un 35 % de descuento.",
+    "**Precio original.** Tienes 100,00 $, el descuento es del 30 % y se añade un impuesto del 8,25 %. Puedes permitirte un precio de etiqueta de 131,97 $."
+  ],
+  "backwardsText": "La opción «% de descuento» aparece cuando hay un precio, no hay oferta y hay como máximo un descuento. Algunos totales no se pueden obtener exactamente. En ese caso, la calculadora muestra el resultado más cercano, marcado con ≈.",
+  "keyboardTitle": "Con teclado",
+  "keyboard": [
+    "Escribe las cifras, y `.` o `,` para los decimales.",
+    "`%` cambia un descuento entre porcentaje e importe.",
+    "`Tab` pasa de un control a otro. `Intro` va a la línea siguiente.",
+    "`Retroceso` borra. `Esc` cierra un panel o las líneas de la oferta.",
+    "Puedes pegar un precio como $1,299.00 o 1.299,00 €."
+  ],
+  "installTitle": "Añadirla al teléfono",
+  "install": [
+    "**iPhone o iPad:** abre la calculadora en Safari, toca Compartir y después Añadir a pantalla de inicio.",
+    "**Android:** abre la calculadora en Chrome, abre el menú y toca Instalar y crear acceso directo o Añadir a pantalla de inicio."
+  ],
+  "installText": "Después se abre como cualquier otra aplicación. Tras la primera visita también funciona sin señal. En un iPhone merece la pena, porque Safari puede borrar lo que un sitio web ha guardado si pasas un tiempo sin visitarlo."
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Leve 2, pague 1 e outras promoções",
+  "heading": "Leve 2, pague 1: quanto a oferta vale de verdade",
+  "description": "2ª unidade com 50% são 25% de desconto no par. Exemplos de leve 2, pague 1, leve 3, pague 2 e 2 por um preço fixo.",
+  "intro": "Uma oferta de várias unidades dá desconto em alguns itens, não em todos. Para comparar com um desconto comum, veja a economia sobre tudo o que você compra.",
+  "halfTitle": "2ª unidade com 50% de desconto",
+  "halfText": "Metade do preço no segundo item é um quarto de desconto no par.",
+  "half": {
+    "caption": "Dois itens de $ 40,00 cada",
+    "lines": [
+      [
+        "Preço, 2 × $ 40,00",
+        "$ 80,00"
+      ],
+      [
+        "2ª unidade com 50%",
+        "−$ 20,00"
+      ]
+    ],
+    "total": "$ 60,00",
+    "saving": "Você economiza $ 20,00, 25%. Sai por $ 30,00 cada."
+  },
+  "threeTitle": "Leve 3, pague 2",
+  "threeText": "Compre dois e o terceiro sai de graça.",
+  "three": {
+    "caption": "Três itens de $ 15,00 cada",
+    "lines": [
+      [
+        "Preço, 3 × $ 15,00",
+        "$ 45,00"
+      ],
+      [
+        "Leve 3, pague 2",
+        "−$ 15,00"
+      ]
+    ],
+    "total": "$ 30,00",
+    "saving": "Você economiza $ 15,00, 33,3%. Sai por $ 10,00 cada."
+  },
+  "setTitle": "2 por um preço fixo",
+  "setText": "Só pares completos têm o preço da oferta. Um item a mais custa o preço cheio, então a economia pesa menos no total.",
+  "pair": {
+    "caption": "Dois itens de $ 18,00 cada, na oferta 2 por $ 30,00",
+    "lines": [
+      [
+        "Preço, 2 × $ 18,00",
+        "$ 36,00"
+      ],
+      [
+        "2 por $ 30,00",
+        "−$ 6,00"
+      ]
+    ],
+    "total": "$ 30,00",
+    "saving": "Você economiza $ 6,00, 16,7%. Sai por $ 15,00 cada."
+  },
+  "odd": {
+    "caption": "Três itens com o mesmo preço e a mesma oferta",
+    "lines": [
+      [
+        "Preço, 3 × $ 18,00",
+        "$ 54,00"
+      ],
+      [
+        "2 por $ 30,00",
+        "−$ 6,00"
+      ]
+    ],
+    "total": "$ 48,00",
+    "saving": "Você economiza $ 6,00, 11,1%. Sai por $ 16,00 cada."
+  },
+  "noneTitle": "Quando a oferta não economiza nada",
+  "noneText": "Confira o preço normal. Se um item custa $ 14,00, dois custam $ 28,00, e “2 por $ 30,00” não economiza nada para você. A calculadora avisa."
+}

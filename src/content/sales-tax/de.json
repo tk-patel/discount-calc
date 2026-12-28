@@ -1,0 +1,58 @@
+{
+  "title": "Sales Tax und Mehrwertsteuer mit Rabatt berechnen",
+  "heading": "Sales Tax und Mehrwertsteuer: aufgeschlagen oder enthalten",
+  "description": "Steuer, die an der Kasse dazukommt, und Steuer im Preis werden verschieden berechnet. Je ein Beispiel mit Rabatt.",
+  "intro": "Auf manchen Preisschildern fehlt die Steuer, sie kommt erst beim Bezahlen dazu. So ist es bei der Verkaufssteuer („Sales Tax“) in den USA üblich. Andere Preisschilder enthalten sie schon. So ist es bei Mehrwertsteuer und GST in vielen Ländern üblich. In beiden Fällen werden zuerst die Rabatte abgezogen, und die Steuer wird auf den reduzierten Preis berechnet.",
+  "addedTitle": "Steuer kommt an der Kasse dazu",
+  "addedText": "Multiplizieren Sie den reduzierten Preis mit dem Steuersatz und addieren Sie dann das Ergebnis.",
+  "added": {
+    "caption": "Ein Preis von 79,99 $, 30 % Rabatt, zuzüglich 8,875 % Steuer",
+    "lines": [
+      [
+        "Preis",
+        "79,99 $"
+      ],
+      [
+        "30 % Rabatt",
+        "−24,00 $"
+      ],
+      [
+        "Steuer 8,875 % auf 55,99 $",
+        "+4,97 $"
+      ]
+    ],
+    "total": "60,96 $",
+    "saving": "Sie sparen 24,00 $, 30 %"
+  },
+  "includedTitle": "Steuer im Preis enthalten",
+  "includedText": "Die Steuer ist schon Teil dessen, was Sie zahlen, es kommt also nichts dazu. Um sie zu ermitteln, multiplizieren Sie den Preis mit dem Satz und teilen durch 100 plus den Satz. Bei 20 % ist das der Preis mal 20, geteilt durch 120. Es sind nicht 20 % vom Preis.",
+  "included": {
+    "caption": "Ein Preis von 80,00 €, 30 % Rabatt und dann 20 % Rabatt, mit 20 % MwSt. enthalten",
+    "lines": [
+      [
+        "Preis",
+        "80,00 €"
+      ],
+      [
+        "30 % Rabatt",
+        "−24,00 €"
+      ],
+      [
+        "Extra 20 % Rabatt",
+        "−11,20 €"
+      ],
+      [
+        "Inkl. 20 % Steuer",
+        "7,47 €"
+      ],
+      [
+        "Ohne Steuer",
+        "37,33 €"
+      ]
+    ],
+    "total": "44,80 €",
+    "saving": "Sie sparen 35,20 €, 44 %"
+  },
+  "checkTitle": "Prüfen Sie Ihren Satz",
+  "checkText": "Steuersätze ändern sich, und für manche Waren gilt ein niedrigerer Satz als für andere. Sehen Sie jeden Satz, den der Rechner einträgt, als Ausgangspunkt und vergleichen Sie ihn mit einem neuen Beleg. Sie können ihn jederzeit ändern."
+}

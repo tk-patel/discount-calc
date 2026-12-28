@@ -1,0 +1,44 @@
+{
+  "title": "Aide",
+  "description": "Utiliser la calculatrice de réduction : arrondis, calcul à l’envers, clavier et ajout sur votre téléphone.",
+  "quickTitle": "La méthode rapide",
+  "quickSteps": [
+    "Tapez le prix.",
+    "Touchez un pourcentage, par exemple 30 %."
+  ],
+  "quickText": "Le total s’affiche aussitôt. Il n’y a pas de bouton pour lancer le calcul. Pour modifier quelque chose, touchez sa ligne sur le reçu et tapez la nouvelle valeur.",
+  "buttons": [
+    "**+ Réduction** ajoute une autre réduction. La touche **% / $** la change en montant, affiché avec le symbole de votre devise.",
+    "**+ Offre** sert aux promotions comme 1 acheté, 1 gratuit, ou 2 à prix fixe.",
+    "**+ Taxes** ajoute un taux de taxe. Là où les prix comprennent déjà les taxes, le reçu l’indique sans que vous le demandiez.",
+    "**Nouveau** efface le prix, les réductions et l’offre, et garde votre pays et la taxe. Vous pouvez annuler pendant quelques secondes."
+  ],
+  "roundingTitle": "Les arrondis, et pourquoi une caisse peut différer d’un cent",
+  "roundingText": [
+    "Chaque ligne est arrondie à la plus petite unité de votre devise (la moitié est arrondie au supérieur) avant le calcul de la ligne suivante. Ainsi, le reçu tombe toujours juste. Par exemple, 30 % de 79,99 $ font 23,997 $, donc la ligne affiche 24,00 $.",
+    "Un magasin peut n’arrondir qu’à la fin, ou arrondir chaque article séparément. Son total peut alors différer d’un cent de celui-ci. Ce que vous payez, c’est le montant de la caisse."
+  ],
+  "taxTitle": "Les taux de taxe",
+  "taxText": "Le taux que la calculatrice remplit pour votre pays ou votre province n’est qu’un point de départ. Les taux changent et certains produits ont un taux réduit. Vous pouvez toujours le modifier. Là où aucun taux n’est rempli, comme aux États-Unis, saisissez celui d’un reçu récent.",
+  "backwardsTitle": "Le calcul à l’envers",
+  "backwardsIntro": "Touchez **À payer**, tapez un montant et choisissez ce qu’il faut calculer.",
+  "backwardsChoices": [
+    "**% de réduction.** Le prix était de 80,00 $, il est maintenant de 52,00 $. Cela fait 35 % de réduction.",
+    "**Prix initial.** Vous avez 100,00 $, la réduction est de 30 % et une taxe de 8,25 % s’ajoute. Vous pouvez vous offrir un article affiché à 131,97 $."
+  ],
+  "backwardsText": "« % de réduction » est proposé quand il y a un prix, pas d’offre et une seule réduction au maximum. Certains totaux ne peuvent pas être atteints exactement. La calculatrice affiche alors la réponse la plus proche, marquée ≈.",
+  "keyboardTitle": "Avec un clavier",
+  "keyboard": [
+    "Tapez les chiffres, et `.` ou `,` pour les décimales.",
+    "`%` fait passer une réduction du pourcentage au montant.",
+    "`Tab` passe d’une commande à l’autre. `Entrée` va à la ligne suivante.",
+    "`Retour arrière` efface. `Échap` ferme un panneau ou les lignes de l’offre.",
+    "Vous pouvez coller un prix comme $1,299.00 ou 1.299,00 €."
+  ],
+  "installTitle": "L’ajouter à votre téléphone",
+  "install": [
+    "**iPhone ou iPad :** ouvrez la calculatrice dans Safari, touchez Partager, puis Sur l’écran d’accueil.",
+    "**Android :** ouvrez la calculatrice dans Chrome, ouvrez le menu, puis touchez Installer et créer un raccourci ou Ajouter à l’écran d’accueil."
+  ],
+  "installText": "Elle s’ouvre ensuite comme n’importe quelle appli. Après votre première visite, elle fonctionne aussi sans réseau. Sur un iPhone, cela vaut la peine, car Safari peut supprimer ce qu’un site web a enregistré si vous ne le visitez pas pendant un certain temps."
+}

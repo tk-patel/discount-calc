@@ -1,0 +1,58 @@
+{
+  "title": "Calcular impuestos e IVA con descuento",
+  "heading": "Impuesto sobre las ventas e IVA: añadido o incluido",
+  "description": "El impuesto que se suma en caja y el que ya está en el precio se calculan de forma distinta. Un ejemplo de cada uno, con descuento.",
+  "intro": "En algunas etiquetas el precio no lleva el impuesto, y se suma al pagar. Es lo habitual con el impuesto sobre las ventas («sales tax») en Estados Unidos. En otras etiquetas ya está incluido. Es lo habitual con el IVA y el GST en muchos países. En ambos casos, primero se aplican los descuentos y el impuesto se calcula sobre el precio rebajado.",
+  "addedTitle": "Impuesto añadido en caja",
+  "addedText": "Multiplica el precio rebajado por la tasa del impuesto y suma el resultado.",
+  "added": {
+    "caption": "Un precio de 79,99 $, con 30 % de descuento y un impuesto añadido del 8,875 %",
+    "lines": [
+      [
+        "Precio",
+        "79,99 $"
+      ],
+      [
+        "Descuento 30 %",
+        "−24,00 $"
+      ],
+      [
+        "Impuesto 8,875 % sobre 55,99 $",
+        "+4,97 $"
+      ]
+    ],
+    "total": "60,96 $",
+    "saving": "Ahorras 24,00 $, un 30 %"
+  },
+  "includedTitle": "Impuesto incluido en el precio",
+  "includedText": "El impuesto ya forma parte de lo que pagas, así que no se añade nada. Para saber cuánto es, multiplica el precio por la tasa y divide entre 100 más la tasa. Con un 20 %, es el precio por 20, dividido entre 120. No es el 20 % del precio.",
+  "included": {
+    "caption": "Un precio de 80,00 €, con 30 % de descuento y después otro 20 %, con un 20 % de IVA incluido",
+    "lines": [
+      [
+        "Precio",
+        "80,00 €"
+      ],
+      [
+        "Descuento 30 %",
+        "−24,00 €"
+      ],
+      [
+        "Descuento extra 20 %",
+        "−11,20 €"
+      ],
+      [
+        "Incluye 20 % de impuesto",
+        "7,47 €"
+      ],
+      [
+        "Sin impuesto",
+        "37,33 €"
+      ]
+    ],
+    "total": "44,80 €",
+    "saving": "Ahorras 35,20 €, un 44 %"
+  },
+  "checkTitle": "Comprueba tu tasa",
+  "checkText": "Las tasas de impuestos cambian y algunos productos tienen una tasa menor que otros. Toma cualquier tasa que rellene la calculadora como punto de partida y compárala con un recibo reciente. Siempre puedes cambiarla."
+}

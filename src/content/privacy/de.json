@@ -1,0 +1,21 @@
+{
+  "title": "Datenschutz",
+  "description": "Ihre Preise verlassen nie Ihr Handy. Keine Cookies, keine Werbung, kein Tracking, kein Konto.",
+  "lead": "**Ihre Preise verlassen nie Ihr Handy.**",
+  "intro": "Alle Rechnungen passieren auf Ihrem eigenen Gerät. Es gibt kein Konto, und es gibt keine Cookies, keine Werbung und kein Tracking. Der Rechner fragt nicht nach Ihrem Standort. Er errät Ihr Land aus Ihrer Zeitzone und Ihren Spracheinstellungen, und Sie können es ändern.",
+  "savedTitle": "Was auf Ihrem Gerät gespeichert wird",
+  "saved": [
+    "Ihre letzte Berechnung, die wiederkommt, wenn Sie innerhalb einer Stunde zurückkehren",
+    "Ihr Land und Ihre Provinz, falls Sie diese wählen",
+    "Ihre Sprache, falls Sie eine wählen",
+    "Für jedes Land Ihr Steuersatz und ob er aufgeschlagen wird oder enthalten ist",
+    "Wie oft Sie den Rechner geöffnet haben und ob er schon vorgeschlagen hat, ihn zum Home-Bildschirm hinzuzufügen"
+  ],
+  "savedText": "Das liegt im Speicher Ihres Browsers, damit Sie es nicht noch einmal eingeben müssen. Es wird an niemanden gesendet. Ihr Browser behält außerdem eine Kopie der Seiten selbst, damit sie ohne Empfang funktionieren.",
+  "clearTitle": "So löschen Sie es",
+  "clearText": "Öffnen Sie die Einstellungen Ihres Browsers und löschen Sie die Daten dieser Website. Wenn Sie den Rechner zum Home-Bildschirm eines iPhones oder iPads hinzugefügt haben, werden mit dem Entfernen des Symbols auch seine Daten entfernt.",
+  "hostTitle": "Was der Webhoster sieht",
+  "hostText": "Wie bei jeder Website sieht der Computer, der Ihnen diese Seiten schickt, gewöhnliche Anfragen: welche Seite angefragt wurde, wann, von welcher Internetadresse und mit welchem Browser. Ihre Preise sieht er nie.",
+  "shareTitle": "Links zum Teilen",
+  "shareText": "Ein Link zum Teilen trägt die Berechnung hinter einem **#**-Zeichen. Browser senden diesen Teil nicht an den Webhoster. Jeder, dem Sie den Link geben, kann die Preise darin sehen, ebenso die App, über die Sie ihn senden."
+}

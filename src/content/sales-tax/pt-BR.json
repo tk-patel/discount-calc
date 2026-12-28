@@ -1,0 +1,58 @@
+{
+  "title": "Imposto sobre vendas e IVA com desconto",
+  "heading": "Imposto sobre vendas e IVA: somado ou incluído",
+  "description": "Imposto somado no caixa e imposto já no preço se calculam de jeitos diferentes. Um exemplo de cada, com desconto.",
+  "intro": "Algumas etiquetas mostram o preço sem o imposto, que é somado na hora de pagar. Isso é comum no imposto sobre vendas (“sales tax”) nos Estados Unidos. Outras etiquetas já o incluem. Isso é comum no IVA e no GST em muitos países. Nos dois casos, os descontos vêm primeiro e o imposto é calculado sobre o preço com desconto.",
+  "addedTitle": "Imposto somado no caixa",
+  "addedText": "Multiplique o preço com desconto pela taxa do imposto e depois some o resultado.",
+  "added": {
+    "caption": "Um preço de $ 79,99, com 30% de desconto e imposto de 8,875% somado",
+    "lines": [
+      [
+        "Preço",
+        "$ 79,99"
+      ],
+      [
+        "Desconto 30%",
+        "−$ 24,00"
+      ],
+      [
+        "Imposto 8,875% sobre $ 55,99",
+        "+$ 4,97"
+      ]
+    ],
+    "total": "$ 60,96",
+    "saving": "Você economiza $ 24,00, 30%"
+  },
+  "includedTitle": "Imposto incluído no preço",
+  "includedText": "O imposto já faz parte do que você paga, então nada é somado. Para saber quanto é, multiplique o preço pela taxa e divida por 100 mais a taxa. Com 20%, é o preço vezes 20, dividido por 120. Não é 20% do preço.",
+  "included": {
+    "caption": "Um preço de € 80,00, com 30% de desconto e depois mais 20%, com 20% de IVA incluído",
+    "lines": [
+      [
+        "Preço",
+        "€ 80,00"
+      ],
+      [
+        "Desconto 30%",
+        "−€ 24,00"
+      ],
+      [
+        "Desconto extra 20%",
+        "−€ 11,20"
+      ],
+      [
+        "Inclui 20% de imposto",
+        "€ 7,47"
+      ],
+      [
+        "Sem imposto",
+        "€ 37,33"
+      ]
+    ],
+    "total": "€ 44,80",
+    "saving": "Você economiza € 35,20, 44%"
+  },
+  "checkTitle": "Confira sua taxa",
+  "checkText": "As taxas de imposto mudam, e alguns produtos têm taxa menor que outros. Trate qualquer taxa que a calculadora preencher como um ponto de partida e compare com uma nota fiscal recente. Você sempre pode mudá-la."
+}

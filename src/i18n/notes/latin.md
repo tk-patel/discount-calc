@@ -206,3 +206,56 @@ The deal editor is a column of rows, each a label and a number, read top to bott
 ### Where a country-specific tax word would be better
 
 A per-country label (not per language) could replace the generic word: **IVA** in Spain, Mexico, Argentina, Colombia, Chile and most of Latin America (es), and Portugal (pt); **TVA** in France, Belgium, Switzerland, Luxembourg (fr); **MwSt.** in Germany and Switzerland, **USt./MwSt.** in Austria (de); **IGV** in Peru. The US, Canada, Brazil and Japan keep the generic word ("TPS/TVQ" is two taxes, so Quebec stays "Taxes").
+
+## Added when the languages were wired up
+
+Written the same way as the rest, and not seen by a native speaker: `app.shortName` and `app.description` (the home-screen name and the search description), `menu.language`, `line.offFound` (a discount whose percentage was worked out, as proposed above) and the thirteen `province.*` names.
+
+## Changed for space
+
+| key | was | now | why |
+|---|---|---|---|
+| pt-BR `deals.half` | 2ª unidade pela metade | 2ª unidade com 50% | cut off on the receipt at 320 px |
+| fr `hint.save` | Vous économisez {amount}, {percent} | Économie : {amount}, {percent} | ran to two lines with the phone on its side |
+
+## Text pages (`src/content/`)
+
+Machine-drafted, not native-checked. Button and line names are copied from the app strings. Amounts use the language's default format, as the example calculator does; a visitor with a regional locale (es-MX, de-CH) will see the calculator format differently from the fixed example text.
+
+**Deliberate differences from the English**
+
+- Deal names follow the app, so digits differ: 2×1, 3×2, "Leve 2, pague 1", "Le 2e à moitié prix", "2. zum halben Preis".
+- fr iPhone step quotes Apple's «Sur l’écran d’accueil», not the app's `menu.install`.
+- Android step quotes Chrome Help's "install and create shortcut" label, plus Add to Home screen.
+- `$1,299.00 or 1.299,00 €` (paste example) is left as written: it shows that both styles work.
+- Keyboard keys are given as printed: es Intro, Retroceso; fr Entrée, Retour arrière, Échap; de Rücktaste.
+
+### Check these first
+
+**es**
+1. `sales-tax.intro` and heading: "Impuesto sobre las ventas" with «sales tax».
+2. `help.roundingTitle`, `roundingText`: "céntimo" and "caja" for Latin America (centavo).
+3. `help.install`: menu labels differ by region and Chrome version.
+4. `stacked-discounts.title` "Descuentos acumulados": is this what people search?
+5. `privacy.hostText`, `shareText`: "servidor web" for "web host"; meaning must stay exact.
+
+**pt-BR**
+1. `stacked-discounts.title` "Desconto em cima de desconto": search wording.
+2. `sales-tax` pages: amounts show "$ 80,00" and "€ 80,00", as the calculator does.
+3. `bogo` pages: "Leve 2, pague 1" for "buy one, get one".
+4. `privacy.hostText`: "servidor do site".
+5. `help.install`: Android menu labels.
+
+**fr**
+1. `sales-tax`: "Taxe de vente" and "TVA" beside the app's "Taxes", for both France and Quebec.
+2. `help.roundingText`: "cent" (France says centime, Quebec cent or sou).
+3. `stacked-discounts.intro`: "20 % de plus en caisse".
+4. `bogo.halfText`, `description`: "sur les deux" for "off the pair".
+5. `privacy.hostText`: "hébergeur web".
+
+**de**
+1. `sales-tax`: "Sales Tax" / "Verkaufssteuer" and the app's "Steuer" beside "MwSt.".
+2. `common.stacked-discounts`, title: "Rabatt auf Rabatt".
+3. `help.backwardsChoices[1]`: "einen Artikel mit einem Preisschild von …" for "a price tag of …".
+4. `help.install`: Android menu labels.
+5. `privacy.hostText`: "Webhoster".

@@ -1,0 +1,74 @@
+{
+  "title": "1 kaufen, 1 gratis: der echte Rabatt",
+  "heading": "1 kaufen, 1 gratis: was das Angebot wert ist",
+  "description": "Den 2. Artikel zum halben Preis: 25 % Rabatt aufs Paar. Beispiele für 1 kaufen, 1 gratis, 3 für 2 und 2 zum Festpreis.",
+  "intro": "Ein Mengenangebot macht einige Artikel billiger, nicht alle. Um es mit einem normalen Rabatt zu vergleichen, sehen Sie sich die Ersparnis auf alles an, was Sie kaufen.",
+  "halfTitle": "Der 2. Artikel zum halben Preis",
+  "halfText": "Halber Preis auf den zweiten Artikel ist ein Viertel Rabatt auf das Paar.",
+  "half": {
+    "caption": "Zwei Artikel zu je 40,00 $",
+    "lines": [
+      [
+        "Preis, 2 × 40,00 $",
+        "80,00 $"
+      ],
+      [
+        "2. zum halben Preis",
+        "−20,00 $"
+      ]
+    ],
+    "total": "60,00 $",
+    "saving": "Sie sparen 20,00 $, 25 %. Das sind 30,00 $ pro Stück."
+  },
+  "threeTitle": "3 zum Preis von 2",
+  "threeText": "Zwei kaufen, der dritte ist gratis.",
+  "three": {
+    "caption": "Drei Artikel zu je 15,00 $",
+    "lines": [
+      [
+        "Preis, 3 × 15,00 $",
+        "45,00 $"
+      ],
+      [
+        "3 zum Preis von 2",
+        "−15,00 $"
+      ]
+    ],
+    "total": "30,00 $",
+    "saving": "Sie sparen 15,00 $, 33,3 %. Das sind 10,00 $ pro Stück."
+  },
+  "setTitle": "2 zum Festpreis",
+  "setText": "Nur vollständige Paare bekommen den Aktionspreis. Ein zusätzlicher Artikel kostet den vollen Preis, deshalb macht die Ersparnis einen kleineren Teil der Summe aus.",
+  "pair": {
+    "caption": "Zwei Artikel zu je 18,00 $, im Angebot 2 für 30,00 $",
+    "lines": [
+      [
+        "Preis, 2 × 18,00 $",
+        "36,00 $"
+      ],
+      [
+        "2 für 30,00 $",
+        "−6,00 $"
+      ]
+    ],
+    "total": "30,00 $",
+    "saving": "Sie sparen 6,00 $, 16,7 %. Das sind 15,00 $ pro Stück."
+  },
+  "odd": {
+    "caption": "Drei Artikel mit demselben Preis und Angebot",
+    "lines": [
+      [
+        "Preis, 3 × 18,00 $",
+        "54,00 $"
+      ],
+      [
+        "2 für 30,00 $",
+        "−6,00 $"
+      ]
+    ],
+    "total": "48,00 $",
+    "saving": "Sie sparen 6,00 $, 11,1 %. Das sind 16,00 $ pro Stück."
+  },
+  "noneTitle": "Wenn ein Angebot nichts spart",
+  "noneText": "Prüfen Sie den normalen Preis. Kostet ein Artikel 14,00 $, dann kosten zwei 28,00 $, und „2 für 30,00 $“ spart Ihnen nichts. Der Rechner sagt es Ihnen."
+}

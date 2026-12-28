@@ -1,0 +1,74 @@
+{
+  "title": "1 acheté, 1 gratuit : la vraie réduction",
+  "heading": "1 acheté, 1 gratuit : ce que vaut l’offre",
+  "description": "Le 2e à moitié prix fait 25 % de réduction sur les deux. Exemples : 1 acheté, 1 gratuit, 3 pour le prix de 2 et 2 à prix fixe.",
+  "intro": "Une offre sur plusieurs articles réduit le prix de certains, pas de tous. Pour la comparer à une réduction ordinaire, regardez l’économie sur tout ce que vous achetez.",
+  "halfTitle": "Le 2e à moitié prix",
+  "halfText": "La moitié du prix sur le second article, c’est un quart de réduction sur les deux.",
+  "half": {
+    "caption": "Deux articles à 40,00 $ pièce",
+    "lines": [
+      [
+        "Prix, 2 × 40,00 $",
+        "80,00 $"
+      ],
+      [
+        "Le 2e à moitié prix",
+        "−20,00 $"
+      ]
+    ],
+    "total": "60,00 $",
+    "saving": "Économie : 20,00 $, 25 %. Cela fait 30,00 $ l’unité."
+  },
+  "threeTitle": "3 pour le prix de 2",
+  "threeText": "Achetez-en deux, le troisième est gratuit.",
+  "three": {
+    "caption": "Trois articles à 15,00 $ pièce",
+    "lines": [
+      [
+        "Prix, 3 × 15,00 $",
+        "45,00 $"
+      ],
+      [
+        "3 pour le prix de 2",
+        "−15,00 $"
+      ]
+    ],
+    "total": "30,00 $",
+    "saving": "Économie : 15,00 $, 33,3 %. Cela fait 10,00 $ l’unité."
+  },
+  "setTitle": "2 à prix fixe",
+  "setText": "Seules les paires complètes ont le prix de l’offre. Un article de plus coûte le plein tarif, donc l’économie pèse moins dans le total.",
+  "pair": {
+    "caption": "Deux articles à 18,00 $ pièce, en offre à 2 pour 30,00 $",
+    "lines": [
+      [
+        "Prix, 2 × 18,00 $",
+        "36,00 $"
+      ],
+      [
+        "2 pour 30,00 $",
+        "−6,00 $"
+      ]
+    ],
+    "total": "30,00 $",
+    "saving": "Économie : 6,00 $, 16,7 %. Cela fait 15,00 $ l’unité."
+  },
+  "odd": {
+    "caption": "Trois articles au même prix et avec la même offre",
+    "lines": [
+      [
+        "Prix, 3 × 18,00 $",
+        "54,00 $"
+      ],
+      [
+        "2 pour 30,00 $",
+        "−6,00 $"
+      ]
+    ],
+    "total": "48,00 $",
+    "saving": "Économie : 6,00 $, 11,1 %. Cela fait 16,00 $ l’unité."
+  },
+  "noneTitle": "Quand une offre ne fait rien économiser",
+  "noneText": "Vérifiez le prix normal. Si un article coûte 14,00 $, deux coûtent 28,00 $, et « 2 pour 30,00 $ » ne vous fait rien économiser. La calculatrice vous le dit."
+}

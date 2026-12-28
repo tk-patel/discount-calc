@@ -1,0 +1,58 @@
+{
+  "title": "Calculer la taxe de vente ou la TVA avec une remise",
+  "heading": "Taxe de vente et TVA : ajoutée ou incluse",
+  "description": "La taxe ajoutée à la caisse et la taxe déjà comprise dans le prix se calculent différemment. Un exemple de chaque, avec réduction.",
+  "intro": "Certaines étiquettes affichent un prix sans la taxe, qui s’ajoute au moment de payer. C’est l’usage pour la taxe de vente (« sales tax ») aux États-Unis. D’autres étiquettes la comprennent déjà. C’est l’usage pour la TVA et la GST dans de nombreux pays. Dans les deux cas, les réductions s’appliquent d’abord et la taxe se calcule sur le prix réduit.",
+  "addedTitle": "Taxe ajoutée à la caisse",
+  "addedText": "Multipliez le prix réduit par le taux de taxe, puis ajoutez le résultat.",
+  "added": {
+    "caption": "Un prix de 79,99 $, 30 % de réduction, avec une taxe de 8,875 % ajoutée",
+    "lines": [
+      [
+        "Prix",
+        "79,99 $"
+      ],
+      [
+        "Réduction 30 %",
+        "−24,00 $"
+      ],
+      [
+        "Taxes 8,875 % sur 55,99 $",
+        "+4,97 $"
+      ]
+    ],
+    "total": "60,96 $",
+    "saving": "Économie : 24,00 $, 30 %"
+  },
+  "includedTitle": "Taxe comprise dans le prix",
+  "includedText": "La taxe fait déjà partie de ce que vous payez, donc rien ne s’ajoute. Pour la trouver, multipliez le prix par le taux et divisez par 100 plus le taux. À 20 %, c’est le prix fois 20, divisé par 120. Ce n’est pas 20 % du prix.",
+  "included": {
+    "caption": "Un prix de 80,00 €, 30 % de réduction puis encore 20 %, avec 20 % de TVA comprise",
+    "lines": [
+      [
+        "Prix",
+        "80,00 €"
+      ],
+      [
+        "Réduction 30 %",
+        "−24,00 €"
+      ],
+      [
+        "Autre réduction 20 %",
+        "−11,20 €"
+      ],
+      [
+        "Dont 20 % de taxes",
+        "7,47 €"
+      ],
+      [
+        "Hors taxes",
+        "37,33 €"
+      ]
+    ],
+    "total": "44,80 €",
+    "saving": "Économie : 35,20 €, 44 %"
+  },
+  "checkTitle": "Vérifiez votre taux",
+  "checkText": "Les taux de taxe changent et certains produits ont un taux plus bas que d’autres. Considérez tout taux rempli par la calculatrice comme un point de départ, et comparez-le avec un reçu récent. Vous pouvez toujours le modifier."
+}

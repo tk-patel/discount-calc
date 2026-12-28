@@ -1,0 +1,34 @@
+{
+  "title": "Desconto em cima de desconto",
+  "heading": "Desconto em cima de desconto: 30% e 20% dão 44%",
+  "description": "Por que dois descontos não se somam: 30% e depois mais 20% dão 44% de desconto, não 50%.",
+  "intro": "Uma placa diz “30% de desconto, mais 20% no caixa”. É fácil entender 50% de desconto. Na verdade são 44%.",
+  "whyTitle": "Por que os dois não se somam",
+  "whyText": "O segundo desconto sai do preço já reduzido, não do original. Depois de 30% de desconto, sobram 70% do preço. Mais 20% tiram um quinto desses 70%, ou seja, 14% do preço original. 30% mais 14% são 44%.",
+  "exampleTitle": "Exemplo",
+  "example": {
+    "caption": "Um preço de $ 80,00 com imposto sobre vendas de 8,25% somado no caixa",
+    "lines": [
+      [
+        "Preço",
+        "$ 80,00"
+      ],
+      [
+        "Desconto 30%",
+        "−$ 24,00"
+      ],
+      [
+        "Desconto extra 20%",
+        "−$ 11,20"
+      ],
+      [
+        "Imposto 8,25% sobre $ 44,80",
+        "+$ 3,70"
+      ]
+    ],
+    "total": "$ 48,50",
+    "saving": "Você economiza $ 35,20, 44%"
+  },
+  "moneyTitle": "Desconto em porcentagem e em dinheiro",
+  "moneyText": "Duas porcentagens dão o mesmo total em qualquer ordem. Uma porcentagem e um valor fixo, não. Em $ 80,00, tirar 20% e depois $ 10 deixa $ 54,00. Tirar primeiro $ 10 e depois 20% deixa $ 56,00. A calculadora aplica os descontos de cima para baixo e oferece inverter a ordem quando ela muda o total."
+}

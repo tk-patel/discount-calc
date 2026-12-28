@@ -1,0 +1,21 @@
+{
+  "title": "Confidentialité",
+  "description": "Vos prix ne quittent jamais votre téléphone. Pas de cookies, pas de publicité, pas de suivi, pas de compte.",
+  "lead": "**Vos prix ne quittent jamais votre téléphone.**",
+  "intro": "Tous les calculs se font sur votre propre appareil. Il n’y a pas de compte, et il n’y a ni cookies, ni publicité, ni suivi. La calculatrice ne demande pas votre position. Elle devine votre pays d’après votre fuseau horaire et vos réglages de langue, et vous pouvez le changer.",
+  "savedTitle": "Ce qui est enregistré sur votre appareil",
+  "saved": [
+    "Votre dernier calcul, qui revient si vous revenez dans l’heure",
+    "Votre pays et votre province, si vous les choisissez",
+    "Votre langue, si vous en choisissez une",
+    "Pour chaque pays, votre taux de taxe et s’il est ajouté ou inclus",
+    "Le nombre de fois où vous avez ouvert la calculatrice, et si elle a déjà proposé de s’ajouter à votre écran d’accueil"
+  ],
+  "savedText": "Tout cela est conservé dans le stockage de votre navigateur pour vous éviter de le saisir à nouveau. Rien n’est envoyé à personne. Votre navigateur garde aussi une copie des pages elles-mêmes pour qu’elles fonctionnent sans réseau.",
+  "clearTitle": "Comment l’effacer",
+  "clearText": "Ouvrez les réglages de votre navigateur et supprimez les données de ce site web. Si vous avez ajouté la calculatrice à l’écran d’accueil d’un iPhone ou d’un iPad, supprimer son icône supprime ses données.",
+  "hostTitle": "Ce que voit l’hébergeur web",
+  "hostText": "Comme pour tout site web, l’ordinateur qui vous envoie ces pages voit des requêtes ordinaires : quelle page a été demandée, quand, depuis quelle adresse internet et avec quel navigateur. Il ne voit jamais vos prix.",
+  "shareTitle": "Les liens de partage",
+  "shareText": "Un lien de partage transporte le calcul après un signe **#**. Les navigateurs n’envoient pas cette partie à l’hébergeur web. Toute personne à qui vous donnez le lien peut voir les prix qu’il contient, tout comme l’appli par laquelle vous l’envoyez."
+}

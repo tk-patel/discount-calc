@@ -1,0 +1,34 @@
+{
+  "title": "Réductions cumulées : le vrai pourcentage",
+  "heading": "Réductions cumulées : 30 % puis 20 % font 44 %",
+  "description": "Pourquoi deux réductions ne s’additionnent pas : 30 % puis 20 % de plus font 44 % de réduction, et non 50 %.",
+  "intro": "Une affiche annonce « 30 % de réduction, 20 % de plus en caisse ». On lit facilement 50 % de réduction. C’est en réalité 44 %.",
+  "whyTitle": "Pourquoi elles ne s’additionnent pas",
+  "whyText": "La seconde réduction s’applique au prix déjà réduit, pas au prix initial. Après 30 % de réduction, il reste 70 % du prix. 20 % de plus enlèvent un cinquième de ces 70 %, soit 14 % du prix initial. 30 % plus 14 % font 44 %.",
+  "exampleTitle": "Exemple détaillé",
+  "example": {
+    "caption": "Un prix de 80,00 $ avec une taxe de vente de 8,25 % ajoutée à la caisse",
+    "lines": [
+      [
+        "Prix",
+        "80,00 $"
+      ],
+      [
+        "Réduction 30 %",
+        "−24,00 $"
+      ],
+      [
+        "Autre réduction 20 %",
+        "−11,20 $"
+      ],
+      [
+        "Taxes 8,25 % sur 44,80 $",
+        "+3,70 $"
+      ]
+    ],
+    "total": "48,50 $",
+    "saving": "Économie : 35,20 $, 44 %"
+  },
+  "moneyTitle": "Pourcentage et montant fixe",
+  "moneyText": "Deux pourcentages donnent le même total dans les deux sens. Un pourcentage et un montant fixe, non. Sur 80,00 $, retirer 20 % puis 10 $ laisse 54,00 $. Retirer d’abord 10 $ puis 20 % laisse 56,00 $. La calculatrice applique les réductions de haut en bas et propose d’inverser l’ordre quand cela change le total."
+}
