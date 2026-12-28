@@ -38,5 +38,7 @@ quotes (“ ” « » „) need nothing.
 - Worked examples: `lines` is a list of `[label, amount]` pairs. Write amounts as the language writes
   them (`80,00 $`), but **never change a number**: they are checked sums. The calculator that opens
   from an example holds the same numbers.
+- In Arabic write an amount as the number and then its sign (`40.00 US$`, `80.00 €`), with no
+  direction marks: the build adds them, so it reads as the calculator's own amounts do.
 - `title` is the browser tab's title (the site's name is added). `heading`, where a page has one, is
   the large heading; without it the title is used. `description` is what search engines show.

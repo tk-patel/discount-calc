@@ -5,5 +5,5 @@
 <script>
   import { zheAdapter } from './zhe';
 
-  Object.assign(window, { dcZhe: zheAdapter });
+  (window as unknown as { dcZhe: typeof zheAdapter }).dcZhe = zheAdapter;
 </script>

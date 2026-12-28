@@ -2,6 +2,7 @@
 // A pre-filled calculator in an article. With `embed` its room is kept from 600px wide and it is
 // drawn there when scrolled near; on phones, and without `embed`, a link opens the calculator with
 // the same values. It never reads or writes anything on the device (see Calculator.svelte).
+import { language } from '../i18n/languages';
 import '../components/styles/app.css';
 import '../components/styles/receipt.css';
 import '../components/styles/total.css';
@@ -16,9 +17,11 @@ interface Props {
   hash: string;
   label: string;
   embed?: boolean;
+  /** The article's language: the link opens the calculator in it. */
+  lang: string;
 }
 
-const { hash, label, embed = false } = Astro.props;
+const { hash, label, embed = false, lang } = Astro.props;
 ---
 
 <div
@@ -27,7 +30,7 @@ const { hash, label, embed = false } = Astro.props;
   data-hash={hash}
 >
   {embed && <div class="embed" data-embed={hash} />}
-  <a href={`/#${hash}`}>{label}</a>
+  <a href={`${language(lang).path}#${hash}`}>{label}</a>
 </div>
 
 <script>

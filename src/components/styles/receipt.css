@@ -12,6 +12,9 @@
 /* The label. A second <span> inside it is optional detail: it drops out when there is no room */
 .row > span:first-child { display: flex; flex-wrap: wrap; column-gap: 1ch; height: 28px; line-height: 28px; overflow: hidden; }
 .row > span:first-child > span { flex: none; }
+/* A label with no optional detail is never cut: it takes a second line. */
+.row:not(.sub) > span:first-child:has(> span:only-child) { height: auto; min-height: 28px; align-content: center; align-items: center; }
+.row:not(.sub) > span:first-child > span:only-child { flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; line-height: 18px; padding-block: 2px; }
 .row > i { flex: 1 1 12px; border-bottom: 2px dotted var(--dots); transform: translateY(4px); }
 .row > span:last-child { flex: none; }
 /* Huge amounts: nothing here counts on a glyph's width. If the sum doesn't fit beside the price,
@@ -31,8 +34,8 @@
 .found { border: 2px solid var(--ink); padding: 1px 5px; }                          /* a value we worked out */
 @keyframes caret { 50% { opacity: 0; } }
 
-.adds { flex: none; display: flex; gap: 22px; color: var(--ink-soft); white-space: nowrap; }
-.app .adds button { height: var(--line); min-width: 44px; }
+.adds { flex: none; display: flex; flex-wrap: wrap; column-gap: 22px; color: var(--ink-soft); }
+.app .adds button { height: var(--line); min-width: 44px; overflow-wrap: anywhere; }
 
 /* Swap: joins the two lines it would exchange */
 .app .swap { height: var(--line); width: 100%; display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }

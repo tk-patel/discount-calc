@@ -36,9 +36,8 @@ if (!files.includes('index.html') || !files.includes('404.html')) {
 const hash = createHash('sha256').update(template);
 /** @type {string[]} */
 const urls = [];
-// No prototype, so an address such as /constructor/ names no language.
 /** @type {Record<string, string[]>} */
-const langs = Object.create(null);
+const langs = {};
 for (const file of files) {
   const url = encodeURI(`/${file}`).replace(/\/index\.html$/, '/');
   hash.update(`\0${url}\0`).update(readFileSync(join(dist, file)));
@@ -52,10 +51,22 @@ for (const file of files) {
 }
 const version = hash.digest('hex').slice(0, 12);
 
+// The languages mostly have the same files, so each list is written once, "*" standing for the
+// folder's name: this script counts as first-load JavaScript.
+/** @type {Map<string, string[]>} */
+const sets = new Map();
+for (const [name, files] of Object.entries(langs)) {
+  // The calculator stays first; the rest in one order, so that alike sets read alike.
+  const [root, ...rest] = files.map((url) => url.replace(`/${name}`, '/*'));
+  const list = JSON.stringify([root, ...rest.sort()]);
+  sets.set(list, [...(sets.get(list) ?? []), name]);
+}
+const grouped = [...sets].map(([list, names]) => [names.join(' '), JSON.parse(list)]);
+
 const source = template
   .replace('__VERSION__', version)
   .replace('= __PRECACHE__;', `= ${JSON.stringify(urls)};`)
-  .replace('= __LANGS__;', `= { __proto__: null, ${JSON.stringify(langs).slice(1)};`);
+  .replace('= __LANGS__;', `= ${JSON.stringify(grouped)};`);
 // Every first visit downloads it, so its comments and spacing are not sent.
 const { code, errors } = await minify('sw.js', source);
 if (errors.length) throw new Error(`build-sw: ${errors[0]?.message}`);

@@ -95,6 +95,11 @@ html {
   font-weight: 700;
 }
 
+/* Japanese headings break between phrases, where the browser can tell them apart. */
+.page :is(h1, h2):lang(ja) {
+  word-break: auto-phrase;
+}
+
 /* Worked examples */
 .page .example {
   margin-block: 1.25rem;
@@ -117,7 +122,6 @@ html {
 }
 .example dd {
   margin-inline-start: auto;
-  direction: ltr;
   white-space: nowrap;
 }
 .example .example-total {

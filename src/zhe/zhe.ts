@@ -12,10 +12,8 @@ export function zheOff(raw: string): bigint {
 /** The typed form of a percent off, or null if 折 can't say it exactly (or it is everything). */
 export function zheRaw(off: bigint): string | null {
   if (off % 100n || off < 0n || off >= 100_000n) return null;
-  if (!off) return '10';
-  return String(1000 - Number(off / 100n))
-    .padStart(3, '0')
-    .replace(/(?<=.)0+$/, '');
+  // What is left in 折, without its point: 8.5 is "85", 0.5 is "05", nothing off is "10".
+  return String((1000 - Number(off / 100n)) / 100).replace('.', '');
 }
 
 /** "85" reads 8.5. null is 原价, which is a word rather than a number. */
@@ -45,8 +43,7 @@ export function zheFigure(
   if (saved >= subtotal) return { figure: null, about: false };
   const left = (subtotal - saved) * 1000n;
   const rounded = (2n * left + subtotal) / (2n * subtotal);
-  const h = rounded < 1n ? 1 : rounded > 999n ? 999 : Number(rounded);
-  const figure = (h / 100).toFixed(2).replace(/\.?0+$/, '');
+  const figure = String(Math.min(999, Math.max(1, Number(rounded))) / 100);
   return { figure, about: left % subtotal !== 0n };
 }
 

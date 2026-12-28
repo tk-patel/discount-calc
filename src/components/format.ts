@@ -37,14 +37,24 @@ export const percentAffix = (locale: string): Affix =>
     split(new Intl.NumberFormat(locale, { style: 'percent' }).formatToParts(0)),
   );
 
-export const symbol = (currency: string, locale: string): string =>
-  once(`s ${locale} ${currency}`, () => currencySymbol(currency, locale));
-
 export const decimals = (currency: string): number =>
   once(`d ${currency}`, () => currencyDecimals(currency));
 
-/** Keeps an amount with right-to-left letters from reordering the sentence around it. */
-const isolate = (text: string) => (/[\u0590-\u08ff\u200f\ufb1d-\ufefc]/.test(text) ? `\u2068${text}\u2069` : text);
+/**
+ * Keeps an amount with right-to-left letters from reordering the sentence around it. Inside one, a
+ * sign such as "US$" or "R$" keeps its own order: the "$" would otherwise jump to the other end.
+ */
+const isolate = (text: string) =>
+  /[\u0590-\u08ff\u200f\ufb1d-\ufefc]/.test(text)
+    ? `\u2068${text.replace(/[A-Za-z]+[^A-Za-z\d\s\u200f]/, '\u2066$&\u2069')}\u2069`
+    : text;
+
+export const symbol = (currency: string, locale: string): string =>
+  once(`s ${locale} ${currency}`, () => {
+    const sign = currencySymbol(currency, locale);
+    // In Arabic a sign on its own is marked as it is inside an amount, which starts with this mark.
+    return isolate(/^ar/.test(locale) ? `\u200f${sign}` : sign);
+  });
 
 export const money = (value: bigint, currency: string, locale: string, signed = false): string =>
   isolate(formatMoney(value, currency, locale, { signed }));

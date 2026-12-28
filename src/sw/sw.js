@@ -5,16 +5,16 @@
 /* global __PRECACHE__, __LANGS__ */
 const CACHE = 'dc-__VERSION__';
 const PRECACHE = __PRECACHE__;
-// The other languages' own files, by folder: kept only once a language is in use.
+// The other languages' own files, kept only once a language is in use: pairs of the folders' names
+// and the files each of them has.
 const LANGS = __LANGS__;
-const NOT_FOUND = '/404.html';
 
 /** A response fit to be cached and later served to a navigation. */
 async function download(url) {
   const response = await fetch(url, { cache: 'no-cache' });
-  // Some hosts answer /404.html itself with status 404.
-  if (!response.ok && !(url === NOT_FOUND && response.status === 404)) {
-    throw new Error(`${response.status} ${url}`);
+  // Some hosts answer a 404.html itself with status 404.
+  if (!response.ok && !(url.endsWith('404.html') && response.status === 404)) {
+    throw new Error(url);
   }
   // The body is read here: unread bodies hold the connections the remaining files are waiting for.
   // Rebuilding also drops the "redirected" mark, which a navigation may not be answered with (hosts
@@ -24,7 +24,10 @@ async function download(url) {
 
 /** "es" for any address under /es/. */
 const folder = (url) => url.split('/')[3];
-const filesOf = (name) => LANGS[name] || [];
+const filesOf = (name) =>
+  LANGS.flatMap(([names, files]) =>
+    names.split(' ').includes(name) ? files.map((file) => file.replace('*', name)) : [],
+  );
 
 /** The languages open in a window now, and those an earlier version kept. */
 async function inUse() {
@@ -43,7 +46,7 @@ async function keep(cache, name) {
   const urls = filesOf(name);
   const responses = await Promise.all(urls.map(download));
   const html = await responses[0].clone().text();
-  for (const [, asset] of html.matchAll(/"(\/_astro\/[^"]+)"/g)) {
+  for (const asset of html.match(/\/_astro\/[^"]+/g) || []) {
     if (!(await cache.match(asset, { ignoreVary: true }))) return;
   }
   await Promise.all(responses.map((response, i) => cache.put(urls[i], response)));
@@ -79,8 +82,9 @@ async function respond(event, url) {
   const find = (path) => cache.match(path, { ignoreVary: true });
   const path = url.pathname;
   const name = folder(url.href);
+  const navigating = request.mode === 'navigate';
   const root = filesOf(name)[0];
-  if (root && request.mode === 'navigate' && !(await find(root))) {
+  if (root && navigating && !(await find(root))) {
     // Offline or half there, the next visit tries again.
     event.waitUntil(keep(cache, name).catch(() => {}));
   }
@@ -89,16 +93,17 @@ async function respond(event, url) {
 
   // "/help" and "/help/index.html" are "/help/", as they are on the host.
   const page = path.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
-  if (request.mode === 'navigate' && page !== path && (await find(page))) {
+  if (navigating && page !== path && (await find(page))) {
     return Response.redirect(url.origin + page + url.search, 301);
   }
 
   try {
     return await fetch(request);
   } catch (error) {
+    if (!navigating) throw error;
     // A language never kept: English, and "/" is told not to send the visitor back.
-    if (root && request.mode === 'navigate') return Response.redirect(`${url.origin}/?lang=en`);
-    const missing = request.mode === 'navigate' && (await find(NOT_FOUND));
+    if (root && !(await find(root))) return Response.redirect(`${url.origin}/?lang=en`);
+    const missing = (root && (await find(`/${name}/404.html`))) || (await find('/404.html'));
     if (!missing) throw error;
     return new Response(missing.body, { status: 404, headers: missing.headers });
   }

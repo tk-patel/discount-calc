@@ -19,7 +19,7 @@ const common = words<Common>('common', lang);
 
   <h2>{w.exampleTitle}</h2>
   <Example {...(w.example as Receipt)} pay={common.youPay} />
-  <CalculatorSlot hash="v=1&c=USD&p=80&d=30p,20p&t=8.25a" label={common.openInCalculator} embed />
+  <CalculatorSlot lang={lang} hash="v=1&c=USD&p=80&d=30p,20p&t=8.25a" label={common.openInCalculator} embed />
 
   <h2>{w.moneyTitle}</h2>
   <p set:html={rich(w.moneyText)} />

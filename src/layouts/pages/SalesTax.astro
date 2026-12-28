@@ -17,12 +17,12 @@ const common = words<Common>('common', lang);
   <h2>{w.addedTitle}</h2>
   <p set:html={rich(w.addedText)} />
   <Example {...(w.added as Receipt)} pay={common.youPay} />
-  <CalculatorSlot hash="v=1&c=USD&p=79.99&d=30p&t=8.875a" label={common.openInCalculator} embed />
+  <CalculatorSlot lang={lang} hash="v=1&c=USD&p=79.99&d=30p&t=8.875a" label={common.openInCalculator} embed />
 
   <h2>{w.includedTitle}</h2>
   <p set:html={rich(w.includedText)} />
   <Example {...(w.included as Receipt)} pay={common.youPay} />
-  <CalculatorSlot hash="v=1&c=EUR&p=80&d=30p,20p&t=20i" label={common.openInCalculator} embed />
+  <CalculatorSlot lang={lang} hash="v=1&c=EUR&p=80&d=30p,20p&t=20i" label={common.openInCalculator} embed />
 
   <h2>{w.checkTitle}</h2>
   <p set:html={rich(w.checkText)} />

@@ -67,12 +67,9 @@ async function english(page: Page, words: Table) {
   return found;
 }
 
-/**
- * What overlaps, leaves the screen or is cut off. `whole` also asks that no label is shortened,
- * which only holds for the letters as they are drawn here.
- */
-function faults(page: Page, whole: boolean) {
-  return page.evaluate(async (whole) => {
+/** What overlaps, leaves the screen or is cut off. */
+function faults(page: Page) {
+  return page.evaluate(async () => {
     // A sheet still sliding up is off the screen for a moment. The caret blinks for ever.
     const moving = document.getAnimations().filter((a) => a.effect!.getTiming().iterations !== Infinity);
     await Promise.all(moving.map((a) => a.finished.catch(() => {})));
@@ -106,13 +103,20 @@ function faults(page: Page, whole: boolean) {
       const value = row.querySelector(':scope > span:last-child:not(:first-child)');
       if (label && value) apart([label.parentElement!, value]);
       const box = label?.getBoundingClientRect();
-      // Long country names have always been shortened in their list.
-      if (row.closest('.countries')) continue;
-      if (whole && box && box.width > label!.parentElement!.clientWidth + 1) found.push(`cut: ${name(row)}`);
+      const clip = label?.parentElement;
+      // A label with a second part drops that part by design; its first must show whole.
+      // Its own box, not the scroll height: a value's input is taller than the line by design.
+      if (box && (box.width > clip!.clientWidth + 1 || (clip!.childElementCount === 1 && box.height > clip!.clientHeight + 1))) {
+        found.push(`cut: ${name(row)}`);
+      }
+      if (box && clip!.childElementCount === 1 && box.height > row.getBoundingClientRect().height + 1) {
+        found.push(`taller than its line: ${name(row)}`);
+      }
     }
     apart([...root.querySelectorAll('.pay > span, .pay small, .pay b')]);
     apart([...root.querySelectorAll('.bar button, .adds button')]);
-    for (const el of root.querySelectorAll('.keys button, .modes button, .do, .save, .note, .about, h2')) {
+    for (const el of root.querySelectorAll('.bar button, .adds button, .keys button, .modes button, .do, .save, .note, .about, h2')) {
+      if (el.clientHeight && el.scrollHeight > el.clientHeight + 1) found.push(`too tall: ${name(el)}`);
       if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) found.push(`too wide: ${name(el)}`);
     }
     for (const el of root.querySelectorAll('button, .row > span, .save, .note, h2, .about, .pay > span, .pay b')) {
@@ -122,32 +126,57 @@ function faults(page: Page, whole: boolean) {
       if (box.width && (box.left < -0.5 || box.right > innerWidth + 0.5)) found.push(`off screen: ${name(el)}`);
     }
     return found;
-  }, whole);
+  });
 }
 
-/** The same, at every size, and again with letters drawn wider, as other phones draw them. */
+/**
+ * Faces unlike this Mac's for the scripts Martian Mono lacks, as another system substitutes its
+ * own: other widths and other line heights.
+ */
+const OTHER_FACES: Record<string, string> = {
+  ar: '"Times New Roman"',
+  hi: '"Arial Unicode MS"',
+  ja: '"Arial Unicode MS"',
+  'zh-Hans': '"Arial Unicode MS"',
+};
+
+/**
+ * Draws letters wider by `px`, and with `face` for the other scripts. Linux rounds each glyph's
+ * advance up to a whole pixel, under 1px more; the wider steps leave room for wider fallback faces.
+ */
+function redraw(page: Page, px: number, face = '') {
+  return page.evaluate(
+    ([px, face]) => {
+      const sheet = new CSSStyleSheet();
+      // Rows off screen keep a placeholder height; lay them out, so their real one is measured.
+      let css = '.sheet .countries .row { content-visibility: visible !important; }';
+      if (px) {
+        css += `.app :is(.row, .total, .bar, .adds, .modes, .keys, .sheet) * { letter-spacing: ${px}px; }
+          .app .total .pay b, .app .total .pay b * { letter-spacing: calc(-0.05em + ${px}px); }`;
+      }
+      if (face) css += `html:root:root:root { --font: "Martian Mono", "Money Signs", ${face}, serif; }`;
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [sheet];
+    },
+    [px, face] as const,
+  );
+}
+
+const WIDER = [0, 0.5, 1, 1.5, 2];
+
+/** The same, at every size, and again with letters drawn as other phones draw them. */
 async function fits(page: Page, what: string, code: string) {
   for (const [width, height] of [[320, 568], [375, 667], [375, 553], [667, 375]] as const) {
     await page.setViewportSize({ width, height });
-    // With the phone on its side the English deal name was already cut off before the languages.
-    const whole = height !== 375;
-    for (const extra of [0, 0.5, 1]) {
-      await page.evaluate((px) => {
-        const sheet = new CSSStyleSheet();
-        if (px) {
-          sheet.replaceSync(`.app :is(.row, .total, .bar, .adds, .modes, .keys, .sheet) * { letter-spacing: ${px}px; }
-            .app .total .pay b, .app .total .pay b * { letter-spacing: calc(-0.05em + ${px}px); }`);
-        }
-        document.adoptedStyleSheets = [sheet];
-      }, extra);
-      let found = await faults(page, whole && !extra);
-      // Also from before the languages: wider letters take English's three add buttons into the
-      // country button with the phone on its side.
-      if (code === 'en' && !whole && extra) found = found.filter((fault) => !/ over\s+"\+ /.test(fault));
-      expect(found, `${what} at ${width}×${height} +${extra}px`).toEqual([]);
+    for (const face of ['', OTHER_FACES[code] ?? '']) {
+      for (const extra of WIDER) {
+        await redraw(page, extra, face);
+        expect(await faults(page), `${what} at ${width}×${height} +${extra}px ${face}`).toEqual([]);
+      }
+      if (!OTHER_FACES[code]) break;
     }
   }
-  await page.evaluate(() => (document.adoptedStyleSheets = []));
+  await redraw(page, 0);
   await page.setViewportSize({ width: 375, height: 667 });
 }
 
@@ -210,7 +239,11 @@ for (const entry of LANGUAGES) {
         expect(await english(page, words), what).toEqual([]);
         for (const [width, height] of [[320, 568], [375, 667], [667, 375]] as const) {
           await page.setViewportSize({ width, height });
-          expect(await faults(page, width === 375), `${what} at ${width}×${height}`).toEqual([]);
+          for (const extra of [0, 2]) {
+            await redraw(page, extra, extra ? OTHER_FACES[entry.code] : '');
+            expect(await faults(page), `${what} at ${width}×${height} +${extra}px`).toEqual([]);
+          }
+          await redraw(page, 0);
         }
         await page.setViewportSize({ width: 375, height: 667 });
       };

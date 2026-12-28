@@ -8,7 +8,18 @@
 
 /* Small phones: tighter, and the add buttons move into the top bar so every line stays visible */
 @container app (max-height: 600px) {
-  .adds { position: absolute; top: env(safe-area-inset-top); left: 50%; translate: -50% 0; gap: 16px; color: var(--on-till); }
+  /* Over the top bar, between its two buttons however wide the letters draw. --start and --end are
+     what those buttons may take; the two ends share the spare room, so what fits stays centred, and
+     what doesn't wraps inside its own button. */
+  .till { --start: 82px; --end: 50px; }
+  .adds { --gap: 16px; position: absolute; top: env(safe-area-inset-top); inset-inline: 0; margin: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); flex-wrap: nowrap; gap: var(--gap); color: var(--on-till); pointer-events: none; }
+  .adds::before, .adds::after { content: ""; flex: 1 1 0; }
+  .adds::before { min-width: calc(var(--start) - var(--gap)); }
+  .adds::after { min-width: calc(var(--end) - var(--gap)); }
+  .app .adds button { flex: 0 1 auto; pointer-events: auto; }
+  /* A sign may go under the country's code, but is never broken itself. */
+  .app .bar bdi { white-space: nowrap; }
+  .app .bar > div > button { max-width: calc(var(--start) - 6px); overflow-wrap: anywhere; line-height: 1.1; padding-inline-end: 0; }
   .bar small { display: none; }
   .total { padding: 3px 0 5px; }
   .pay b { --max: 50px; }
@@ -19,15 +30,15 @@
   .keys { gap: 0 4px; padding-bottom: env(safe-area-inset-bottom); }
   .app .keys button { border-radius: 0; box-shadow: inset 0 -1px 0 var(--key-edge); }
   .hint { display: none; }
-  /* Three add buttons run longer in other languages: they keep between the two bar buttons, and
-     take a second row rather than reach either. */
-  :root:not(:lang(en)) .adds { inset-inline: 76px 48px; translate: none; flex-wrap: wrap; justify-content: center; align-content: center; height: 44px; gap: 0 10px; font-size: 11px; }
-  :root:not(:lang(en)) .app .adds button { height: auto; min-height: 24px; min-width: 24px; }
+  /* Other languages' words run longer. */
+  :root:not(:lang(en)) .adds { --gap: 10px; font-size: 11px; }
+  :root:not(:lang(en)) .adds::before { flex-basis: 28px; }
 }
 @container app (max-width: 350px) {
   .row.long, .app .row.long { font-size: 11px; gap: 4px; }
   .till { --gutter: 8px; --pad: 12px; --text: 13px; font-size: 13px; }
-  .adds { gap: 9px; }
+  .till { --start: 54px; }
+  .adds { --gap: 9px; gap: var(--gap); }
   .app .bar button { padding: 0 6px; }
   .app .modes button { padding: 0 2px; }
 }
@@ -62,6 +73,10 @@
   /* The paper runs to the screen's edge here, so its last line clears the home indicator. */
   .total { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   .total:has(.undo) { padding-bottom: max(11px, env(safe-area-inset-bottom)); }
-  .adds { left: 25%; }
-  :root:not(:lang(en)) .adds { inset-inline: 76px calc(50% + 48px); }
+  /* The bar is the receipt's half. */
+  .adds { inset-inline-end: auto; width: calc((100% - env(safe-area-inset-left) - env(safe-area-inset-right)) / 2); }
+}
+@container app (max-height: 480px) and (min-width: 560px) and (max-width: 699px) {
+  .till { --start: 54px; }
+  .app .bar > div > button { padding-inline: 0; }
 }
