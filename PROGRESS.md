@@ -9,13 +9,13 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | **Current phase** | 6, test and polish. Test version live at https://calc.digitalsquare.ca |
 | **Next, design (Opus)** | Nothing until 6.7, reviewing the finished build |
 | **Next, coding agent** | Fix what the independent test finds, then 6.1, 6.2 and 6.4 |
-| **Waiting on you** | Phone model tested, a second phone (Android or iPhone), five people for 6.5, final name and domain, feedback address |
+| **Waiting on you** | An Android phone to test on, five people for 6.5, final name and domain, feedback address |
 
 ## Phases
 
 | Phase | Owner | Depends on | Status |
 |---|---|---|---|
-| 0. Prove the risky parts | Coding agent | none | Works on the owner's phone; 0.3 and 0.4 need more checks |
+| 0. Prove the risky parts | Coding agent | none | Works on the owner's iPhone; 0.3 and 0.4 need more checks |
 | 1. Design | Opus | none | **Done**, approved 2026-12-28 |
 | 2. Engine and data | Coding agent | 0.1 | **Done** |
 | 3. Core screen | Coding agent | 0, 1, 2 | **Done** |
@@ -38,7 +38,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 ## Phase 0: Prove the risky parts
 - [x] 0.1 Set up Astro + Svelte 5 + TypeScript strict, Vitest, Playwright, linting, git `(npm run verify passes)`
 - [x] 0.2 Throwaway page: `inputmode="none"` fields with an on-screen keypad `(Playwright, Chromium and WebKit; dev only, not in the build)`
-- [ ] 0.3 Test 0.2 on a **real iPhone** (Safari and Home Screen): no system keyboard, no toolbar over the keypad, paste works, VoiceOver reads the field **Missing:** the owner reports the keypad works fine on their phone (2026-12-28, model not recorded). iPhone 17e simulator, iOS 27, Safari: no system keyboard, three taps give $56.00. Still to check: Home Screen, paste and VoiceOver on a real iPhone
+- [ ] 0.3 Test 0.2 on a **real iPhone** (Safari and Home Screen): no system keyboard, no toolbar over the keypad, paste works, VoiceOver reads the field **Missing:** the owner reports the keypad works fine on their iPhone (2026-12-28, model not recorded). iPhone 17e simulator, iOS 27, Safari: no system keyboard, three taps give $56.00. Still to check: Home Screen, paste and VoiceOver on a real iPhone
 - [ ] 0.4 Test 0.2 on a **real Android phone** (Chrome, TalkBack) **Missing:** a named Android phone, and TalkBack
 - [x] 0.5 Decide: custom keypad or fallback. Record it under Decisions `(custom keypad kept)`
 - [x] 0.6 CI: tests, type check, size limits (100 KB total, 40 KB JavaScript) `(GitHub Actions; two browser tests that fail only on its Linux machines are being fixed)`
@@ -112,7 +112,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - [x] 7.2 Three guide pages, help, plain-language privacy page `(Playwright, Chromium and WebKit)`
 - [x] 7.3 Titles, descriptions, preview image, sitemap `(checked on the live site)`
 - [x] 7.4 Security headers `(checked on the live site)`
-- [ ] 7.5 Live, then checked on real phones **Missing:** live; the owner's phone works fine; more real phones to check
+- [ ] 7.5 Live, then checked on real phones **Missing:** live; the owner's iPhone works fine; more real phones to check
 - [ ] 7.6 Feedback link works **Missing:** a feedback address
 
 ## Phase 8: v1.1
@@ -141,7 +141,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | 2026-12-28 | The tax line shows the amount before tax ("on $44.80") | Shows all three figures without adding a line |
 | 2026-12-28 | If two prices are equally near in reverse, use the lower | It never sends someone over their budget. PLAN section 5 didn't cover this |
 | 2026-12-28 | Lime is for savings only, and errors aren't red | Keeps the one accent meaningful |
-| 2026-12-28 | Custom keypad confirmed | Works on the owner's phone and in the iPhone simulator |
+| 2026-12-28 | Custom keypad confirmed | Works on the owner's iPhone and in the iPhone simulator |
 | 2026-12-28 | Reverse price: of several exact answers, show the roundest | $10.00 at 90% off reads $100.00, not $99.96 |
 | 2026-12-28 | IDR, HUF, COP, TWD, PKR and similar show no decimals | That is how shops price them |
 | 2026-12-28 | Tax rates can carry a future start date | Vietnam and Kazakhstan change on 1 January 2027, Japan's food rate in April 2027 |
@@ -153,7 +153,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 
 | Question | Needed by |
 |---|---|
-| Which phone was tested, and is there a second one? | 0.3, 0.4 |
+| Which Android phone can we test on? | 0.4 |
 | Name and domain | 7.1 |
 | Tip link, or nothing at all? | 7.2 |
 
@@ -168,7 +168,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 
 | Date | Who | What |
 |---|---|---|
-| 2026-12-28 | Owner | Tried the live site on their phone: the keypad works fine. |
+| 2026-12-28 | Owner | Tried the live site on their iPhone: the keypad works fine. |
 | 2026-12-28 | Claude (Opus, with Sonnet agents) | Phases 0 and 2–5 built, tested and put live at calc.digitalsquare.ca. |
 | 2026-12-28 | Owner | Approved the Till receipt design. Building goes to the coding agent. |
 | 2026-12-28 | Claude (Opus) | Tasks 1.3–1.10: 40 screens, tokens, shared styles and HANDOFF.md in `design/`. |
