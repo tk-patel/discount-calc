@@ -65,6 +65,11 @@ const image = absoluteUrl('/og.png');
   </head>
   <body>
     <slot />
+    <script>
+      // Every page, so a first visit to any of them leaves an offline copy.
+      import { registerServiceWorker } from '../state/offline';
+      registerServiceWorker();
+    </script>
   </body>
 </html>
 
