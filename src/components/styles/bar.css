@@ -1,0 +1,6 @@
+/* From design/receipt.css: the values are the design's. */
+/* Top bar */
+.bar { flex: none; height: 44px; display: flex; justify-content: space-between; padding: 0 6px; color: var(--on-till); }
+.bar button { min-width: 44px; padding: 0 10px; }
+.bar button svg { margin: auto; }
+.bar small { font-size: inherit; color: var(--on-till-soft); margin-inline-start: 10px; }

@@ -1,0 +1,13 @@
+/* From design/receipt.css: the values are the design's. */
+.app, .app * { box-sizing: border-box; min-width: 0; }
+.app { container: app / size; height: 100dvh; background: var(--till); color: var(--ink);
+  font: 500 var(--text)/1.25 var(--font); font-stretch: 75%; -webkit-text-size-adjust: 100%; }
+.app button { font: inherit; font-stretch: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0;
+  text-align: start; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.app :focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.app :is(.bar, .chips, .modes, .keys, .adds, .hint) :focus-visible { outline-color: var(--on-till); }
+.app p, .app h2 { margin: 0; }
+.app svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.till { position: relative; height: 100%; width: 100%; display: flex; flex-direction: column; background: var(--till);
+  padding-top: env(safe-area-inset-top); }

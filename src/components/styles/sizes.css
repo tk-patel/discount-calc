@@ -1,0 +1,58 @@
+/* From design/receipt.css: the values are the design's. */
+/* Motion */
+.row.new { animation: feed var(--t-feed) var(--ease); }
+.pay b.roll { animation: roll var(--t-total) var(--ease); }
+@keyframes feed { from { height: 0; opacity: 0; } }
+@keyframes roll { from { transform: translateY(.18em); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .app *, .app *::after { animation: none !important; transition: none !important; } }
+
+/* Small phones: tighter, and the add buttons move into the top bar so every line stays visible */
+@container app (max-height: 600px) {
+  .adds { position: absolute; top: env(safe-area-inset-top); left: 50%; translate: -50% 0; gap: 16px; color: var(--on-till); }
+  .bar small { display: none; }
+  .total { padding: 3px 0 5px; }
+  .pay b { --max: 50px; }
+  .pay b.sel { --max: 42px; }
+  .under { min-height: 26px; padding-top: 0; }
+  .slot { height: 4px; }
+  .chips, .modes { padding-block: 0; }
+  .keys { gap: 0 4px; padding-bottom: env(safe-area-inset-bottom); }
+  .app .keys button { border-radius: 0; box-shadow: inset 0 -1px 0 var(--key-edge); }
+  .hint { display: none; }
+}
+@container app (max-width: 350px) {
+  .till { --gutter: 8px; --pad: 12px; --text: 13px; font-size: 13px; }
+  .adds { gap: 9px; }
+  .app .bar button { padding: 0 6px; }
+  .app .modes button { padding: 0 2px; }
+}
+
+/* Tall phones: spend the height on bigger lines, total and keys */
+@container app (min-height: 740px) {
+  .row, .app .row { height: 50px; font-size: 15px; }
+  .app .row.sub { height: 34px; }
+  .app .pay { height: 68px; }
+  .pay b { --max: 74px; }
+  .pay b.sel { --max: 62px; }
+  .save { font-size: 15px; }
+  .chips, .modes { padding-block: 5px; }
+  .app .keys button { height: 58px; font-size: 23px; }
+  .app .keys .fn { font-size: 15px; }
+}
+
+/* Tablet and desktop: the same till, sitting on the page */
+@container app (min-width: 600px) and (min-height: 600px) {
+  .till { width: 430px; height: min(100% - 32px, 820px); margin: max(16px, calc(50cqh - 410px)) auto 0; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 100vmax var(--around); }
+}
+
+/* Phone on its side: receipt left, keys right */
+@container app (max-height: 480px) and (min-width: 560px) {
+  .till:not(:has(.sheet)) { display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  .till:not(:has(.sheet)) .bar { grid-area: 1/1; }
+  .feed { grid-area: 2/1; }
+  .till > :is(.chips, .modes) { grid-area: 1/2; }
+  .till > .keys { grid-area: 2/2; grid-auto-rows: 1fr; padding-inline-end: max(8px, env(safe-area-inset-right)); }
+  .app .keys button { height: auto; }
+  .till > .slot { display: none; }
+  .adds { left: 25%; }
+}

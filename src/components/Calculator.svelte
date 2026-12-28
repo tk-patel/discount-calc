@@ -1,0 +1,218 @@
+<!-- The whole screen: bar, paper, slot, the strip for the line being edited, keys and sheets. -->
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { t } from '../i18n';
+  import { Calculator } from '../state/calculator.svelte';
+  import { watchOnline } from '../state/offline';
+  import Adds from './Adds.svelte';
+  import Chips from './Chips.svelte';
+  import InstallHint from './InstallHint.svelte';
+  import Keypad from './Keypad.svelte';
+  import Modes from './Modes.svelte';
+  import { readPlaces } from './places';
+  import Receipt from './Receipt.svelte';
+  import TopBar from './TopBar.svelte';
+  import Total from './Total.svelte';
+
+  const { feedback }: { feedback: string | null } = $props();
+  const calc = new Calculator();
+
+  // Sheets are fetched at the first touch or key, so they cost nothing on arrival.
+  let Sheets = $state.raw<typeof import('./Sheets.svelte').default | null>(null);
+  let loading = false;
+  function loadSheets() {
+    if (loading) return;
+    loading = true;
+    import('./Sheets.svelte').then(
+      (module) => (Sheets = module.default),
+      () => {
+        // Without them the calculator stays as it is, rather than making way for nothing.
+        loading = false;
+        calc.sheet = null;
+      },
+    );
+  }
+  /** A sheet takes the screen only once there is something to show. */
+  const sheetUp = $derived(calc.sheet !== null && Sheets !== null);
+  $effect(() => {
+    if (calc.sheet) loadSheets();
+  });
+  let app: HTMLElement;
+  let online = $state.raw(true);
+  let installed = $state.raw(false);
+  let hint = $state.raw(false);
+  /** Chrome's own install prompt, when it offers one. */
+  let offer: (Event & { prompt: () => unknown }) | null = null;
+
+  const focusedField = () => (document.activeElement as HTMLElement | null)?.dataset?.field;
+
+  /** Keys and buttons never take focus away from the value being edited. */
+  function run(action: () => void, follow = !!focusedField()) {
+    action();
+    if (!follow) return;
+    void tick().then(() => {
+      if (focusedField() === calc.active) return;
+      app.querySelector<HTMLInputElement>(`[data-field="${calc.active}"]`)?.focus({ preventScroll: true });
+    });
+  }
+
+  function install() {
+    if (offer) void offer.prompt();
+    else location.assign('/help/');
+    offer = null;
+  }
+  function dismissHint() {
+    calc.hintSeen();
+    hint = false;
+  }
+
+  function keydown(event: KeyboardEvent) {
+    if (event.key === 'Tab') app.dataset.kb = '';
+    loadSheets();
+    if (event.ctrlKey || event.metaKey || event.altKey || calc.sheet) return;
+    const target = event.target as HTMLElement;
+    const onControl = !!target.closest?.('button, a, textarea, input:not(.value)');
+    const key = event.key;
+    let action: (() => void) | null = null;
+    if (/^\p{Nd}$/u.test(key)) {
+      let zero = key.codePointAt(0)!;
+      while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--;
+      action = () => calc.key(String((key.codePointAt(0)! - zero) % 10) as '0');
+    } else if (key === '.' || key === ',' || key === 'Decimal') action = () => calc.key('.');
+    else if (key === '%') action = () => calc.toggleUnit();
+    else if (key === 'Backspace' || key === 'Delete') action = () => calc.delete();
+    else if (key === 'Enter' && !onControl) action = () => calc.next();
+    else if (key === 'Escape') {
+      if (calc.editingDeal) action = () => calc.done();
+      else if (calc.active === 'pay') action = () => calc.activate('price');
+    }
+    if (!action) return;
+    event.preventDefault();
+    run(action);
+  }
+
+  function paste(event: ClipboardEvent) {
+    const target = event.target as HTMLElement;
+    if (calc.sheet || target.closest?.('textarea, input:not(.value)')) return;
+    event.preventDefault();
+    calc.paste(event.clipboardData?.getData('text') ?? '');
+  }
+
+  onMount(() => {
+    readPlaces();
+    // Applied links leave the address, so reloading doesn't undo later edits.
+    const clearHash = () => {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    };
+    const openLink = () => {
+      calc.openLink(location.hash);
+      clearHash();
+    };
+    calc.start(location.hash, navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    clearHash();
+
+    installed = matchMedia('(display-mode: standalone)').matches || 'standalone' in navigator && navigator.standalone === true;
+    if (!installed && calc.mayHint && !calc.input.price && app.clientHeight > 600) {
+      hint = true;
+    }
+    const offered = (event: Event) => {
+      event.preventDefault();
+      offer = event as typeof offer & Event;
+    };
+    addEventListener('hashchange', openLink);
+    addEventListener('beforeinstallprompt', offered);
+    const stop = watchOnline((now) => (online = now));
+    // The rest is fetched once the browser has nothing better to do.
+    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+    idle(() => {
+      loadSheets();
+    });
+    app.dataset.ready = '';
+    return () => {
+      removeEventListener('hashchange', openLink);
+      removeEventListener('beforeinstallprompt', offered);
+      stop();
+    };
+  });
+
+  // The hint shows once, and leaves as soon as there is a receipt.
+  $effect(() => {
+    if (hint) calc.hintSeen();
+    if (calc.input.price) hint = false;
+  });
+
+  // Keep the receipt for an hour.
+  $effect(() => {
+    if (calc.ready) calc.save();
+  });
+</script>
+
+<svelte:window
+  onkeydown={keydown}
+  onpaste={paste}
+  onpointerdown={() => {
+    delete app.dataset.kb;
+    loadSheets();
+  }}
+/>
+
+<main class="app" bind:this={app}>
+  <h1 class="hidden">{t('app.name')}</h1>
+  <div class="till">
+    <TopBar {calc} {online} />
+    <div class="feed" hidden={sheetUp}>
+      {#if hint}<InstallHint onshow={install} ondismiss={dismissHint} />{/if}
+      {#key calc.generation}
+        <div class="paper">
+          <Receipt {calc} />
+          <Adds {calc} {run} />
+          <Total {calc} />
+        </div>
+      {/key}
+    </div>
+    {#if !sheetUp}
+      <div class="slot"></div>
+      {#if calc.active === 'tax'}
+        <Modes
+          label={t('tax.name')}
+          options={[
+            { value: 'added', label: t('tax.added') },
+            { value: 'included', label: t('tax.included') },
+            { value: 'off', label: t('tax.off') },
+          ]}
+          value={calc.taxMode}
+          onpick={(mode) => run(() => calc.setTaxMode(mode))}
+        />
+      {:else if calc.active === 'pay'}
+        <Modes
+          label={t('find.name')}
+          options={[
+            ...(calc.canFindPercent ? [{ value: 'percent' as const, label: t('find.percent') }] : []),
+            { value: 'price' as const, label: t('find.price'), disabled: !calc.canFindPrice },
+          ]}
+          value={calc.find}
+          onpick={(find) => run(() => calc.setFind(find))}
+        />
+      {:else if calc.editingDeal}
+        {#if calc.draft.kind !== 'none'}
+          <Modes
+            label={t('deal.kindName')}
+            options={[
+              { value: 'buyGet', label: t('deal.buyGet') },
+              { value: 'setPrice', label: t('deal.setPrice') },
+            ]}
+            value={calc.draft.kind}
+            onpick={(kind) => run(() => calc.setDealKind(kind))}
+          />
+        {:else}
+          <div class="modes"></div>
+        {/if}
+      {:else}
+        <Chips {calc} {run} />
+      {/if}
+      <Keypad {calc} {run} />
+    {:else if Sheets}
+      <Sheets {calc} {feedback} install={installed ? null : install} />
+    {/if}
+  </div>
+</main>

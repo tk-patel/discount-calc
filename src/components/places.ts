@@ -1,0 +1,78 @@
+// Countries, provinces and time zones, read from the data block index.astro puts in the page.
+import { ratesOn } from '../engine';
+
+export interface PackedPlaces {
+  c: Record<string, [string, 'a' | 'i' | 'o', string, ...[string, string][]]>;
+  p: string[][];
+  z: Record<string, string>;
+}
+
+export type TaxMode = 'added' | 'included' | 'off';
+
+export interface Province {
+  code: string;
+  name: string;
+  rate: string;
+}
+
+let packed: PackedPlaces = { c: {}, p: [], z: {} };
+let currencies: Record<string, string> = {};
+
+export function readPlaces(): void {
+  const block = document.getElementById('places');
+  if (!block?.textContent) return;
+  packed = JSON.parse(block.textContent) as PackedPlaces;
+  currencies = Object.fromEntries(Object.entries(packed.c).map(([code, row]) => [code, row[0]]));
+}
+
+export const locateData = () => ({ timezones: packed.z, currencies });
+export const countryCodes = () => Object.keys(packed.c);
+export const currencyOf = (country: string) => packed.c[country]?.[0];
+export const provinces = (): Province[] =>
+  packed.p
+    .map(([code = '', name = '', rate = '']) => ({ code, name, rate }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+/** The device's own date, for rates that change on a known day. */
+function today(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+/** How tax starts in a country before the shopper has chosen anything. */
+export function defaultTax(country: string): { mode: TaxMode; rate: string } {
+  const row = packed.c[country];
+  if (!row) return { mode: 'off', rate: '' };
+  const [, mode, standard, ...changes] = row;
+  const entry = {
+    standardRate: standard || null,
+    reducedRates: [],
+    sourceUrl: null,
+    checkedOn: null,
+    scheduled: changes.map(([from, rate]) => ({
+      from,
+      standardRate: rate || null,
+      reducedRates: [],
+      sourceUrl: null,
+      checkedOn: null,
+    })),
+  };
+  // Where tax is added at the till (US, Canada) it waits for "+ Tax".
+  if (mode !== 'i') return { mode: 'off', rate: '' };
+  return { mode: 'included', rate: ratesOn(entry, today()).standardRate ?? '' };
+}
+
+/** The mode "+ Tax" turns on. */
+export function modeToAdd(country: string): TaxMode {
+  return packed.c[country]?.[1] === 'i' ? 'included' : 'added';
+}
+
+/** A country to show for a currency that came from a shared link. */
+export function countryFor(currency: string, own: string): string {
+  if (currencyOf(own) === currency) return own;
+  if (currency === 'EUR') return 'DE';
+  const prefix = currency.slice(0, 2);
+  if (currencyOf(prefix) === currency) return prefix;
+  return countryCodes().find((code) => currencyOf(code) === currency) ?? own;
+}

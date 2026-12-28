@@ -1,0 +1,21 @@
+/* From design/receipt.css: the values are the design's. */
+/* Sheets: a longer piece of paper that covers the keys */
+.sheet { flex: 1; min-height: 0; margin: 0 var(--gutter); display: flex; flex-direction: column; padding: 6px var(--pad) 0;
+  background: conic-gradient(from 135deg at 50% 0, var(--paper) 90deg, #0000 0) 0 0/7px 5px repeat-x,
+    linear-gradient(var(--paper) 0 0) 0 4px/100% calc(100% - 4px) no-repeat; }
+.sheet header { flex: none; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--ink); }
+.sheet h2 { font-size: var(--text-title); font-weight: 700; }
+.app .sheet header button { flex: none; width: 44px; height: 52px; margin-inline-end: -12px; }
+.sheet header svg { margin: auto; }
+.sheet .scroll { overflow-y: auto; scrollbar-width: none; min-height: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.sheet .row { height: 50px; }
+.sheet .row > i + span { color: var(--ink-soft); }
+.sheet .row.at { font-weight: 700; }
+.sheet .row.at > i + span { color: inherit; }
+.sheet .group { padding: 16px 0 2px; color: var(--ink-soft); font-size: 13px; }
+.sheet .about { padding: 14px 0; line-height: 1.55; color: var(--ink-soft); }
+.app .search { flex: none; width: 100%; height: 48px; margin: 14px 0 6px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; font-stretch: inherit; font-size: 16px; }
+.app .search::placeholder { color: var(--ink-soft); opacity: 1; }
+.app .do { display: block; width: 100%; height: 52px; margin-top: 10px; text-align: center; border: 2px solid var(--ink); border-radius: var(--radius); font-weight: 700; }
+.app .do.main { background: var(--ink); color: var(--paper); }
+.slip { margin: 16px 0 8px; padding: 12px 14px; border: 2px dotted var(--dots); white-space: pre; overflow-x: auto; line-height: 1.6; }

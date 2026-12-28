@@ -1,16 +1,28 @@
 ---
-import '../styles/tokens.css';
-import '../styles/fonts.css';
+import Calculator from '../components/Calculator.svelte';
+import { packPlaces } from '../components/place-data';
+import Base from '../layouts/Base.astro';
+import { FEEDBACK_EMAIL } from '../site';
+import '../components/styles/app.css';
+import '../components/styles/bar.css';
+import '../components/styles/receipt.css';
+import '../components/styles/total.css';
+import '../components/styles/controls.css';
+import '../components/styles/sheet.css';
+import '../components/styles/sizes.css';
+import '../styles/base.css';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Discount Calculator</title>
-  </head>
-  <body>
-    <main></main>
-  </body>
-</html>
+<Base>
+  <script type="application/json" id="places" is:inline set:html={packPlaces()} />
+  <!-- Drawn here at build time and hydrated by the script below: the one island, without the
+       weight of Astro's island loader. -->
+  <div id="calculator" data-feedback={FEEDBACK_EMAIL}><Calculator feedback={FEEDBACK_EMAIL} /></div>
+  <script>
+    import { hydrate } from 'svelte';
+    import Calculator from '../components/Calculator.svelte';
+
+    const target = document.getElementById('calculator')!;
+    hydrate(Calculator, { target, props: { feedback: target.dataset.feedback ?? null } });
+  </script>
+</Base>
