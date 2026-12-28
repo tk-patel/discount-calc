@@ -102,7 +102,9 @@ export function swapChangesTotal(input: CalcInput, i: number, j: number): boolea
   const first = input.discounts[i];
   const second = input.discounts[j];
   if (!first || !second) return false;
-  const swapped = input.discounts.with(i, second).with(j, first);
+  const swapped = [...input.discounts];
+  swapped[i] = second;
+  swapped[j] = first;
   return totals(input).pay !== totals({ ...input, discounts: swapped }).pay;
 }
 

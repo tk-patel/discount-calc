@@ -1,7 +1,14 @@
 // What the keypad builds: a plain string of the digits typed, with "." as the decimal point.
 // Digits are literal ("79.99" is 79.99), and a key that would break a limit does nothing.
 
-import { currencyDecimals, decimalSeparator, HUNDRED_PERCENT, maxAmount, toDecimalString } from './money';
+import {
+  currencyDecimals,
+  decimalSeparator,
+  HUNDRED_PERCENT,
+  maxAmount,
+  numberFormat,
+  toDecimalString,
+} from './money';
 
 export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '00' | '.' | 'backspace';
 
@@ -45,7 +52,7 @@ export function pressKey(raw: string, key: Key, limits: TypedLimits): string {
 export function formatTyped(raw: string, locale: string): string {
   if (raw === '') return '';
   const [whole = '', fraction] = raw.split('.');
-  const format = new Intl.NumberFormat(locale);
+  const format = numberFormat(locale);
   const grouped = format.format(BigInt(whole));
   if (fraction === undefined) return grouped;
   const digits = [...fraction].map((digit) => format.format(BigInt(digit))).join('');

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clamp,
   currencyDecimals,
@@ -10,6 +10,7 @@ import {
   formatPercent,
   formatRate,
   maxAmount,
+  numberFormat,
   toDecimalString,
 } from './money';
 
@@ -20,7 +21,10 @@ describe('money', () => {
   });
 
   it('knows the decimals and the limit of each currency', () => {
-    expect(['USD', 'JPY', 'KWD'].map(currencyDecimals)).toEqual([2, 0, 3]);
+    expect(['USD', 'JPY', 'KWD', 'idr', 'RSD', 'MUR', 'XXX'].map(currencyDecimals)).toEqual([
+      2, 0, 3, 0, 2, 2, 2,
+    ]);
+    expect(() => currencyDecimals('US')).toThrow(RangeError);
     expect([0, 2, 3].map(maxAmount)).toEqual([999_999_999n, 99_999_999_999n, 999_999_999_990n]);
   });
 
@@ -61,5 +65,55 @@ describe('money', () => {
     expect(formatPercent(33_333n, 'en')).toBe('33.3%');
     expect(formatPercent(-5000n, 'en')).toBe('−5%');
     expect(formatRate(14_975n, 'en')).toBe('14.975%');
+  });
+});
+
+describe('formatter cache', () => {
+  it('reuses a formatter, and drops the oldest when full', () => {
+    const first = numberFormat('en', { maximumFractionDigits: 1 });
+    expect(numberFormat('en', { maximumFractionDigits: 1 })).toBe(first);
+    for (let i = 0; i < 70; i++) numberFormat('en', { minimumIntegerDigits: 1 + (i % 21), maximumFractionDigits: i % 4 });
+    for (let i = 0; i < 70; i++) numberFormat(`en-u-ca-gregory-x-n${i}`);
+    expect(numberFormat('en', { maximumFractionDigits: 1 })).not.toBe(first);
+  });
+});
+
+describe('engines that read decimal strings as floats', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const all = async () => {
+    vi.resetModules();
+    const money = await import('./money');
+    const out: unknown[] = [];
+    const values = [0n, 1n, -1n, 5n, -50n, 4850n, -2400n, 100_000n, 11_439_912n, 900_719_925_474_099_301n];
+    for (const locale of ['en-US', 'en-IN', 'de-DE', 'es-ES', 'fr-CH', 'ar-EG', 'fa-IR', 'bn-BD', 'tr-TR', 'he-IL']) {
+      for (const value of values) {
+        for (const currency of ['USD', 'JPY', 'KWD', 'IDR']) {
+          for (const signed of [false, true]) {
+            out.push(money.formatMoneyParts(value, currency, locale, { signed }));
+          }
+        }
+      }
+      // Rates and savings stop at 100%. Past 999% a few locales group percentages differently.
+      for (const value of [0n, -4n, -5000n, 5n, 8875n, 14_975n, 33_333n, 99_999n, 100_000n, 999_999n]) {
+        for (const decimals of [0, 1, 3, 4]) out.push(money.formatPercent(value, locale, decimals));
+      }
+    }
+    return out;
+  };
+
+  it('formats the same, without handing Intl a string', async () => {
+    const normal = await all();
+
+    const prototype = Intl.NumberFormat.prototype as unknown as { format: unknown };
+    const getter = Object.getOwnPropertyDescriptor(prototype, 'format')!.get!;
+    vi.spyOn(prototype, 'format', 'get').mockImplementation(function (this: Intl.NumberFormat) {
+      const real = getter.call(this) as (n: number | bigint) => string;
+      return (n: unknown) => real(typeof n === 'bigint' ? n : Number(n));
+    });
+    const parts = vi.spyOn(Intl.NumberFormat.prototype, 'formatToParts');
+
+    expect(await all()).toEqual(normal);
+    expect(parts.mock.calls.some(([n]) => typeof n === 'string')).toBe(false);
   });
 });
