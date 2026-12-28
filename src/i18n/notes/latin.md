@@ -110,3 +110,99 @@ Lowest confidence first.
 - Within every stated limit except some long `hint.*` explanations (`anyPrice`, `freeAll`, `unreachable`, `sheetFailed`). They are in a paragraph that wraps; the English `anyPrice` and `freeAll` are over 38 too.
 - `menu.install` in de is 29 characters. Check it at 320px.
 - `country.title` in pt-BR is 22 characters in the larger title size. Check it at 320px.
+
+
+## Second review
+
+Reviewed by the translator of the non-Latin files. Still machine work, not native-checked. Where this section differs from the glossaries, lengths or questions above, this section is current: the tax word is now generic in es and de.
+
+| Lang | Key | Old | New | Why |
+|---|---|---|---|---|
+| es | `line.tax` | IVA {value} | Impuesto {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `line.taxIncludes` | Incluye {value} de IVA | Incluye {value} de impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `line.taxIncluded` | IVA incluido | Impuesto incluido | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `line.withoutTax` | Sin IVA | Sin impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `add.tax` | + IVA | + Impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `field.tax` | Tasa de IVA, en porcentaje | Tasa del impuesto, en porcentaje | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `tax.name` | Cómo se aplica el IVA | Cómo se aplica el impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `tax.off` | Sin IVA | Sin impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `keys.removeTax` | Quitar IVA | Quitar impuesto | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `share.tax` | IVA {value} | Impuesto {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `share.taxIncluded` | IVA incl. {value} | Impuesto incl. {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| es | `tax.added` | Se suma | Más impuesto | "Se suma" does not say what or when; "más impuesto(s)" is how shops say the tax is on top |
+| es | `field.percent` | Descuento en esos | Con descuento de | Number-neutral ("those" was wrong for 1 item) and reads straight on from the row above: buy 2, get 1, with a discount of 100 % |
+| es | `field.qty` | Cuántos compras | Cuántos llevas | "Cuántos compras" can exclude the free ones; the field is the total taken home |
+| es | `hint.rate` | La tasa aparece en cualquier recibo | Mira la tasa en un recibo reciente | "recent" was lost: an old receipt can show an old rate |
+| es | `total.spokenNote` | (missing) | {total}. {note} | New key in en.json |
+| pt-BR | `field.get` | E leve | E mais | "Compre 2 / E leve 1": in Brazil "leve" is the total taken home ("leve 3, pague 2"), so it reads as taking 1 in all |
+| pt-BR | `field.percent` | Desconto nesses | Com desconto de | Number-neutral ("those" was wrong for 1 item) and reads straight on from the row above: buy 2, get 1, with a discount of 100 % |
+| pt-BR | `hint.rate` | A taxa aparece na sua nota fiscal | Veja a taxa em uma nota fiscal recente | "recent" was lost |
+| pt-BR | `total.spokenNote` | (missing) | {total}. {note} | New key in en.json |
+| fr | `field.percent` | Leur réduction | Avec réduction de | Number-neutral ("those" was wrong for 1 item) and reads straight on from the row above: buy 2, get 1, with a discount of 100 % |
+| fr | `share.extra` | En plus {value} | Extra {value} | "En plus 20 %" reads like packaging for 20 % more product free, not money off |
+| fr | `deals.quantity` | Sans offre, plusieurs | Plusieurs, sans offre | Old order "Without offer, several" read as two fragments |
+| fr | `total.spokenNote` | (missing) | {total}. {note} | New key in en.json |
+| de | `line.tax` | MwSt. {value} | Steuer {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `line.taxIncludes` | Inkl. {value} MwSt. | Inkl. {value} Steuer | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `line.taxIncluded` | Inkl. MwSt. | Inkl. Steuer | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `line.withoutTax` | Ohne MwSt. | Ohne Steuer | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `add.tax` | + MwSt. | + Steuer | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `field.tax` | Mehrwertsteuersatz in Prozent | Steuersatz in Prozent | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `tax.name` | So wird die MwSt. berechnet | So wird die Steuer berechnet | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `tax.off` | Ohne MwSt. | Ohne Steuer | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `keys.removeTax` | MwSt. entfernen | Steuer entfernen | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `share.tax` | MwSt. {value} | Steuer {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `share.taxIncluded` | Inkl. MwSt. {value} | Inkl. Steuer {value} | Generic tax word: IVA / MwSt. is wrong where the shop has sales or consumption tax |
+| de | `tax.added` | Kommt dazu | Zzgl. Steuer | "Kommt dazu" does not say what; "zzgl." is the German price-tag word for tax on top |
+| de | `hint.rate` | Der Satz steht auf jedem Beleg | Der Steuersatz steht auf neuen Belegen | "Der Satz" alone also means "the sentence"; "recent" was lost |
+| de | `hint.nearest` | Nächstliegender Preis. Ergibt {amount} | Ungefährer Preis. Ergibt {amount} | "Nächstliegender" is stiff; matches the ≈ sign |
+| de | `hint.anyPrice` | Jeder Preis ergibt diese Summe, es gibt also keinen zu finden | Jeder Preis ergibt diese Summe, daher ist keiner bestimmbar | "es gibt also keinen zu finden" is a literal calque |
+| de | `field.percent` | Rabatt darauf | Mit Rabatt von | Number-neutral ("those" was wrong for 1 item) and reads straight on from the row above: buy 2, get 1, with a discount of 100 % |
+| de | `deal.buyGet` | X kaufen, Y dazu | Mengenrabatt | "X kaufen, Y dazu" reads as algebra |
+| de | `line.swap` | Andersherum | Reihenfolge tauschen | "Andersherum" does not say what is turned round |
+| de | `find.percent` | Rabatt in % | Rabatt in % | Non-breaking space, so % cannot wrap alone |
+| de | `total.spokenNote` | (missing) | {total}. {note} | New key in en.json |
+
+### Remaining doubts for a native speaker
+
+The deal editor is a column of rows, each a label and a number, read top to bottom as one rule: "Buy 2 / Get 1 / Discount 100 % / How many 3". "Tax" must work in any country.
+
+**es** (cover Spain and Latin America)
+1. `field.get` "Y llévate" (deal row, number follows): does "Compra 2 / Y llévate 1" mean 1 more, not 1 in all?
+2. `field.percent` "Con descuento de": third row, applies to the items just got.
+3. `tax.added` "Más impuesto" (button beside "Incluido" / "Sin impuesto"): or "Se suma al pagar", "+ impuesto"; "impuestos" plural?
+4. `line.tax`, `line.taxIncludes` (receipt line "Impuesto 8,25 %"): singular acceptable in Spain and Mexico, where a till says IVA?
+5. `keys.next` "Seguir" (keypad key, moves to the next field, 7 characters max): or "Sig."?
+6. `deals.part` "Compra {buy}, {get} con −{percent}" (list and receipt line): does "con −50 %" read well?
+7. `total.each` "{amount} c/u" (under the total): Latin America?
+8. `hint.rate` "tasa" or "tipo" (Spain)?
+
+**pt-BR**
+1. `field.get` "E mais" (deal row "Compre 2 / E mais 1").
+2. `field.percent` "Com desconto de" (third row).
+3. `deals.part` "Compre {buy}, {get} com −{percent}": or "com {percent} OFF"?
+4. `tax.added` "No caixa" (button beside "No preço" / "Sem imposto"): clear that tax is added there?
+5. `line.swap` "Inverter a ordem" (button swapping two stacked discounts).
+6. `hint.rate` (shown when asking for a tax rate): do receipts in Brazil show a usable rate at all?
+
+**fr** (France and Quebec)
+1. `field.get` "Obtenez" (deal row "Achetez 2 / Obtenez 1"): or "Recevez", "En plus"?
+2. `field.percent` "Avec réduction de" (third row).
+3. `line.tax`, `add.tax`, `line.taxIncludes` "Taxes": natural in France?
+4. `line.extraOff` "Autre réduction {value}" (second stacked discount): what would a shop print?
+5. `share.extra` "Extra {value}" (same line on the shared text receipt).
+6. `tax.added` "À la caisse" (button beside "Incluses" / "Sans taxes").
+7. `country.title` "Où achetez-vous ?" (sheet title).
+
+**de** (DE, AT, CH)
+1. `field.get` "Dazu" (deal row "Kaufen 2 / Dazu 1").
+2. `field.percent` "Mit Rabatt von" (third row).
+3. `tax.added` "Zzgl. Steuer" (button beside "Im Preis" / "Ohne Steuer").
+4. `line.tax`, `line.taxIncludes` "Steuer": odd where a receipt says MwSt. or USt.?
+5. `deal.buyGet` "Mengenrabatt" (switch beside "Festpreis"; covers buy X get Y).
+6. `hint.nearest` "Ungefährer Preis. Ergibt {amount}": shown when no exact price gives the typed total.
+7. `menu.install` (29 characters, menu row).
+
+### Where a country-specific tax word would be better
+
+A per-country label (not per language) could replace the generic word: **IVA** in Spain, Mexico, Argentina, Colombia, Chile and most of Latin America (es), and Portugal (pt); **TVA** in France, Belgium, Switzerland, Luxembourg (fr); **MwSt.** in Germany and Switzerland, **USt./MwSt.** in Austria (de); **IGV** in Peru. The US, Canada, Brazil and Japan keep the generic word ("TPS/TVQ" is two taxes, so Quebec stays "Taxes").
