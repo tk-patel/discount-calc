@@ -595,3 +595,83 @@ test.describe('right to left', () => {
     expect(shut.x).toBeLessThan(title.x);
   });
 });
+
+// A sign is never broken, so the country button has to hold the widest of them.
+test.describe('the country button', () => {
+  const currencies = [
+    ...new Set(
+      (JSON.parse(readFileSync('src/data/countries.json', 'utf8')) as { currency: string }[]).map(
+        (country) => country.currency,
+      ),
+    ),
+  ];
+
+  for (const code of ['ar', 'en', 'fr', 'hi']) {
+    const entry = LANGUAGES.find((other) => other.code === code)!;
+    test.describe(code, () => {
+      test.use({ locale: entry.locale, timezoneId: entry.zone });
+
+      test('holds every currency sign, however wide it is drawn', async ({ page }) => {
+        test.setTimeout(120_000);
+        // XOF has the widest sign in Latin letters, SDG the widest in Arabic ones.
+        for (const currency of ['XOF', 'SDG', 'SAR']) {
+          for (const [width, height] of [[320, 568], [568, 320], [667, 375]] as const) {
+            await page.setViewportSize({ width, height });
+            await open(page, `${entry.path}#v=1&c=${currency}&p=80`);
+            for (const face of ['', OTHER_FACES[code] ?? '"Times New Roman"']) {
+              for (const extra of [0, 1, 1.5, 2, 3]) {
+                await redraw(page, extra, face);
+                const bad = await page.evaluate(
+                  ([currencies, languages]) => {
+                    const sign = document.querySelector('.bar bdi')!;
+                    const button = sign.closest('button')!;
+                    const own = sign.textContent!;
+                    // What any of the languages writes for any country, and what is there now.
+                    const all = new Set([own]);
+                    for (const language of languages) {
+                      for (const currency of currencies) {
+                        const text = new Intl.NumberFormat(`${language}-u-nu-latn`, {
+                          style: 'currency',
+                          currency,
+                          currencyDisplay: 'narrowSymbol',
+                        })
+                          .formatToParts(0)
+                          .find((part) => part.type === 'currency')!.value;
+                        all.add(document.documentElement.lang === 'ar' ? `\u200f${text}` : text);
+                      }
+                    }
+                    const found: string[] = [];
+                    for (const text of all) {
+                      sign.textContent = text;
+                      const box = button.getBoundingClientRect();
+                      const drawn = sign.getBoundingClientRect();
+                      const clear = [...document.querySelectorAll('.adds button')].every((add) => {
+                        const other = add.getBoundingClientRect();
+                        return !other.width || other.right <= box.left + 0.5 || other.left >= box.right - 0.5;
+                      });
+                      if (
+                        button.scrollWidth > button.clientWidth + 1 ||
+                        button.scrollHeight > button.clientHeight + 1 ||
+                        drawn.left < box.left - 0.5 ||
+                        drawn.right > box.right + 0.5 ||
+                        box.width < 44 ||
+                        box.height < 44 ||
+                        !clear
+                      ) {
+                        found.push(text);
+                      }
+                    }
+                    sign.textContent = own;
+                    return found;
+                  },
+                  [currencies, LANGUAGES.map((other) => other.code)] as const,
+                );
+                expect(bad, `${currency} at ${width}×${height} +${extra}px ${face}`).toEqual([]);
+              }
+            }
+          }
+        }
+      });
+    });
+  }
+});

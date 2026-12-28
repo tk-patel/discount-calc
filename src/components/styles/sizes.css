@@ -37,7 +37,8 @@
 @container app (max-width: 350px) {
   .row.long, .app .row.long { font-size: 11px; gap: 4px; }
   .till { --gutter: 8px; --pad: 12px; --text: 13px; font-size: 13px; }
-  .till { --start: 54px; }
+  /* Room for the widest sign any country has ("F CFA", "ج.س."), drawn wider than usual. */
+  .till { --start: 68px; }
   .adds { --gap: 9px; gap: var(--gap); }
   .app .bar button { padding: 0 6px; }
   .app .modes button { padding: 0 2px; }
@@ -77,6 +78,6 @@
   .adds { inset-inline-end: auto; width: calc((100% - env(safe-area-inset-left) - env(safe-area-inset-right)) / 2); }
 }
 @container app (max-height: 480px) and (min-width: 560px) and (max-width: 699px) {
-  .till { --start: 54px; }
+  .till { --start: 66px; }
   .app .bar > div > button { padding-inline: 0; }
 }
