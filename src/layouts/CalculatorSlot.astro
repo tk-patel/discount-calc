@@ -1,0 +1,15 @@
+---
+// Where a pre-filled calculator can be embedded later: replace the contents of the
+// div and keep the props. For now it links to the calculator with the same values.
+interface Props {
+  /** Share-link data in the PLAN.md section 7 format, without the leading "#". */
+  hash: string;
+  label?: string;
+}
+
+const { hash, label = 'Open this in the calculator' } = Astro.props;
+---
+
+<div class="calculator-slot" data-calculator-slot data-hash={hash}>
+  <a href={`/#${hash}`}>{label}</a>
+</div>

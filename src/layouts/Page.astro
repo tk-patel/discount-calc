@@ -1,0 +1,57 @@
+---
+// Layout for the text pages: a sheet of receipt paper on the till.
+import '../styles/page.css';
+import { FEEDBACK_EMAIL } from '../site';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  /** The h1, when it differs from the browser title. */
+  heading?: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, heading = title, description, noindex } = Astro.props;
+const links = [
+  ['/help/', 'Help'],
+  ['/stacked-discounts/', 'Stacked discounts'],
+  ['/sales-tax/', 'Sales tax and VAT'],
+  ['/bogo/', 'Buy one, get one'],
+  ['/privacy/', 'Privacy'],
+];
+---
+
+<Base title={title} description={description} noindex={noindex}>
+  <div class="page">
+    <header class="page-bar">
+      <a href="/"><span aria-hidden="true">←</span> Calculator</a>
+    </header>
+    <main class="page-paper">
+      <h1>{heading}</h1>
+      <slot />
+    </main>
+    <footer class="page-foot">
+      <nav aria-label="More pages">
+        <ul>
+          {
+            links.map(([href, label]) => (
+              <li>
+                <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            FEEDBACK_EMAIL && (
+              <li>
+                <a href={`mailto:${FEEDBACK_EMAIL}`}>Send feedback</a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+    </footer>
+  </div>
+</Base>

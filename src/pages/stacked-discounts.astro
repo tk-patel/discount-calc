@@ -1,0 +1,45 @@
+---
+import CalculatorSlot from '../layouts/CalculatorSlot.astro';
+import Example from '../layouts/Example.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Stacked discounts"
+  heading="Stacked discounts: 30% and 20% off is 44% off"
+  description="Why two discounts do not add up: 30% off and then an extra 20% off is 44% off, not 50%."
+>
+  <p>
+    A sign says “30% off, extra 20% at the till”. It is easy to read that as 50% off. It is really
+    44% off.
+  </p>
+
+  <h2>Why the two do not add up</h2>
+  <p>
+    The second discount comes off the reduced price, not the original one. After 30% off, you have
+    70% of the price left. Another 20% takes a fifth of that 70%, which is 14% of the original price.
+    30% plus 14% is 44%.
+  </p>
+
+  <h2>Worked example</h2>
+  <Example
+    caption="A price of $80.00 with sales tax of 8.25% added at the till"
+    lines={[
+      ['Price', '$80.00'],
+      ['30% off', '−$24.00'],
+      ['Extra 20% off', '−$11.20'],
+      ['Tax 8.25% on $44.80', '+$3.70'],
+    ]}
+    total="$48.50"
+    saving="You save $35.20, 44% off"
+  />
+  <CalculatorSlot hash="v=1&c=USD&p=80&d=30p,20p&t=8.25a" />
+
+  <h2>Percent off and money off</h2>
+  <p>
+    Two percentages give the same total in either order. A percentage and a fixed amount do not. On
+    $80.00, taking 20% off and then $10 off leaves $54.00. Taking $10 off first and then 20% leaves
+    $56.00. The calculator takes discounts from top to bottom, and offers to swap them when the order
+    changes the total.
+  </p>
+</Page>

@@ -1,0 +1,87 @@
+---
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Help"
+  description="How to use the calculator, how it rounds, working backwards, keyboard use and adding it to your phone."
+>
+  <h2>The quick way</h2>
+  <ol>
+    <li>Type the price.</li>
+    <li>Tap a percentage, such as 30%.</li>
+  </ol>
+  <p>
+    The total is there at once. There is no button to work it out. To change something, tap its line
+    on the receipt and type the new value.
+  </p>
+  <ul>
+    <li><strong>+ Discount</strong> adds another discount. Use % / $ to take off an amount.</li>
+    <li><strong>+ Deal</strong> is for offers such as buy one, get one, or 2 for a set price.</li>
+    <li><strong>+ Tax</strong> adds a tax rate.</li>
+    <li>
+      <strong>New</strong> clears the price, discounts and deal, and keeps your country and tax. You
+      can undo it for a few seconds.
+    </li>
+  </ul>
+
+  <h2>Rounding, and why a till can differ by a cent</h2>
+  <p>
+    Each line is rounded to the smallest unit of your currency, with halves rounded up, before the
+    next line is worked out. That way the receipt always adds up. For example, 30% of $79.99 is
+    $23.997, so the line shows $24.00.
+  </p>
+  <p>
+    A shop may round only at the end, or round each item separately. Its total can then differ from
+    this one by a cent. The till is what you pay.
+  </p>
+
+  <h2>Tax rates</h2>
+  <p>
+    A tax rate that the calculator fills in for your country is only a starting point. Rates change,
+    and some goods have a lower rate. You can always edit it. In some places there is no single rate
+    to fill in, so type the one from a recent receipt.
+  </p>
+
+  <h2>Working backwards</h2>
+  <p>Tap <strong>You pay</strong>, type an amount, and choose what to find.</p>
+  <ul>
+    <li>
+      <strong>Find % off.</strong> The price was $80.00 and now it is $52.00. That is 35% off.
+    </li>
+    <li>
+      <strong>Find original price.</strong> You have $100.00, the discount is 30% and tax of 8.25% is
+      added. You can afford a price tag of $131.97.
+    </li>
+  </ul>
+  <p>
+    Some totals cannot be reached with a price in whole cents. The calculator then shows the nearest
+    price, marked ≈.
+  </p>
+
+  <h2>Using a keyboard</h2>
+  <ul>
+    <li>Type digits, and <kbd>.</kbd> or <kbd>,</kbd> for decimals.</li>
+    <li><kbd>%</kbd> switches a discount between percent and amount.</li>
+    <li><kbd>Tab</kbd> moves between controls. <kbd>Enter</kbd> goes to the next line.</li>
+    <li><kbd>Backspace</kbd> deletes. <kbd>Esc</kbd> closes a panel.</li>
+    <li>You can paste a price such as $1,299.00 or 1.299,00 €.</li>
+  </ul>
+
+  <h2>Adding it to your phone</h2>
+  <ul>
+    <li>
+      <strong>iPhone or iPad:</strong> open the calculator in Safari, tap Share, then Add to Home
+      Screen.
+    </li>
+    <li>
+      <strong>Android:</strong> open the calculator in Chrome, open the menu, then tap Install app or
+      Add to Home screen.
+    </li>
+  </ul>
+  <p>
+    It then opens like any other app. After your first visit it also works without a signal. On an
+    iPhone this is worth doing, because Safari can delete what a website has saved if you do not
+    visit it for a while.
+  </p>
+</Page>

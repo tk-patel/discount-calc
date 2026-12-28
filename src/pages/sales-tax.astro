@@ -1,0 +1,57 @@
+---
+import CalculatorSlot from '../layouts/CalculatorSlot.astro';
+import Example from '../layouts/Example.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Sales tax and VAT"
+  heading="Sales tax and VAT: added or included"
+  description="Tax added at the till and tax already in the price are worked out differently. One example of each, with a discount."
+>
+  <p>
+    Some price tags leave tax out and add it when you pay. This is usual for sales tax in the United
+    States. Other price tags already include it. This is usual for VAT and GST in many countries.
+    Either way, discounts come first and tax is worked out on the reduced price.
+  </p>
+
+  <h2>Tax added at the till</h2>
+  <p>Multiply the reduced price by the tax rate, then add the result.</p>
+  <Example
+    caption="A price of $79.99, 30% off, with 8.875% tax added"
+    lines={[
+      ['Price', '$79.99'],
+      ['30% off', '−$24.00'],
+      ['Tax 8.875% on $55.99', '+$4.97'],
+    ]}
+    total="$60.96"
+    saving="You save $24.00, 30% off"
+  />
+  <CalculatorSlot hash="v=1&c=USD&p=79.99&d=30p&t=8.875a" />
+
+  <h2>Tax included in the price</h2>
+  <p>
+    The tax is already part of what you pay, so nothing is added. To find it, multiply the price by
+    the rate and divide by 100 plus the rate. At 20% that is the price times 20, divided by 120. It
+    is not 20% of the price.
+  </p>
+  <Example
+    caption="A price of €80.00, 30% off and then 20% off, with 20% VAT included"
+    lines={[
+      ['Price', '€80.00'],
+      ['30% off', '−€24.00'],
+      ['Extra 20% off', '−€11.20'],
+      ['VAT 20%, included', '€7.47'],
+      ['Without tax', '€37.33'],
+    ]}
+    total="€44.80"
+    saving="You save €35.20, 44% off"
+  />
+  <CalculatorSlot hash="v=1&c=EUR&p=80&d=30p,20p&t=20i" />
+
+  <h2>Check your rate</h2>
+  <p>
+    Tax rates change, and some goods have a lower rate than others. Treat any rate the calculator
+    fills in as a starting point, and compare it with a recent receipt. You can always change it.
+  </p>
+</Page>
