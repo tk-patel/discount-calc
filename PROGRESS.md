@@ -7,9 +7,9 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | | |
 |---|---|
 | **Current phase** | 6, test and polish. Test version live at https://calc.digitalsquare.ca |
-| **Next, design (Opus)** | Nothing until 6.7, reviewing the finished build |
-| **Next, coding agent** | Connect the eight languages and the 折 mode (8.3, 8.4), brought forward by the owner; then 6.2 |
-| **Waiting on you** | An Android phone to test on, five people for 6.5, final name and domain, feedback address |
+| **Next, design (Opus)** | 6.7, reviewing the finished build |
+| **Next, coding agent** | Fixes from native-speaker checks (8.3) and from 6.7 |
+| **Waiting on you** | Native speakers for the eight languages, an Android phone to test on, five people for 6.5, final name and domain, feedback address |
 
 ## Phases
 
@@ -23,7 +23,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | 5. Offline and sharing | Coding agent | 3 | Built; real-phone checks left |
 | 6. Test and polish | Both | 4, 5 | In progress |
 | 7. Launch | You + coding agent | 6 | Test version live |
-| 8. v1.1 | Both | 7 | 8.3 and 8.4 started early at the owner's request |
+| 8. v1.1 | Both | 7 | 8.3 is live without native checks; 8.4 done. Both brought forward by the owner |
 
 ## How to update this file
 
@@ -41,7 +41,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - [ ] 0.3 Test 0.2 on a **real iPhone** (Safari and Home Screen): no system keyboard, no toolbar over the keypad, paste works, VoiceOver reads the field **Missing:** the owner reports the keypad works fine on their iPhone (2026-12-28, model not recorded). iPhone 17e simulator, iOS 27, Safari: no system keyboard, three taps give $56.00. Still to check: Home Screen, paste and VoiceOver on a real iPhone
 - [ ] 0.4 Test 0.2 on a **real Android phone** (Chrome, TalkBack) **Missing:** a named Android phone, and TalkBack
 - [x] 0.5 Decide: custom keypad or fallback. Record it under Decisions `(custom keypad kept)`
-- [x] 0.6 CI: tests, type check, size limits (100 KB total, 40 KB JavaScript) `(GitHub Actions; two browser tests that fail only on its Linux machines are being fixed)`
+- [x] 0.6 CI: tests, type check, size limits (100 KB total, 40 KB JavaScript) `(GitHub Actions; all checks pass at fe23076)`
 - [x] 0.7 Deploy a placeholder to a preview address (needs hosting account) `(calc.digitalsquare.ca on Cloudflare)`
 
 ## Phase 1: Design (Opus)
@@ -118,8 +118,8 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 ## Phase 8: v1.1
 - [ ] 8.1 Compare A vs B
 - [ ] 8.2 Basket with running total
-- [ ] 8.3 Eight languages, each checked by a native speaker **Missing:** app text is drafted and machine-reviewed twice; connecting it is in progress; guide pages and native checks are to do
-- [ ] 8.4 折 input mode (with Chinese)
+- [ ] 8.3 Eight languages, each checked by a native speaker **Missing:** native-speaker checks. App, guides, help and privacy pages are live in all eight, machine-translated; the phrases to check first are in src/i18n/notes
+- [x] 8.4 折 input mode (with Chinese) `(Playwright, Chromium and WebKit; 80 at 7折 gives ¥56.00 on the live site)`
 - [ ] 8.5 Cash rounding line
 - [ ] 8.6 US manufacturer coupon tax switch
 
@@ -162,13 +162,15 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - The font has no ₹ ₩ ₺ ৳ signs. They come from fonts on the device and may look different on Android or Windows.
 - A few tax rates rest on older or indirect sources, and currency and tax type for unlisted countries are unchecked. See src/data/NOTES.md.
 - Research was desk-based. No users have been interviewed or timed yet (6.5).
-- JavaScript is 39.9 KB of the 40 KB limit by gzip -9, and about 44 KB on the wire with Cloudflare's lighter compression.
-- Cloudflare adds its own rules to robots.txt for the whole domain. They block Baidu's crawler, which matters once Chinese is live.
+- JavaScript is 39.5 to 40.0 KB of the 40 KB limit by gzip -9 (Chinese is the largest, with about 10 bytes left), and about 44 KB on the wire with Cloudflare's lighter compression.
+- Cloudflare adds its own rules to robots.txt for the whole domain. They block Baidu's crawler, which matters now that Chinese is live.
+- No native speaker has checked any translation yet.
 
 ## Session log
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-28 | Claude (Opus, with Sonnet agents) | Eight languages and the 折 mode live (fe23076), every GitHub check passing. All pages, language redirects and share links checked live in Chromium and WebKit; offline in Chromium only. |
 | 2026-12-28 | Owner | Asked for the eight languages next. |
 | 2026-12-28 | Claude (Opus, with Sonnet agents) | Independent test: no maths errors, 17 findings. Fixed and live (7939960), every GitHub check passing. |
 | 2026-12-28 | Owner | Tried the live site on their iPhone: the keypad works fine. |
