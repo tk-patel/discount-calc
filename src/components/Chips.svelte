@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { formatPercent, typedValue } from '../engine';
   import { t } from '../i18n';
+  import { keepFocus } from './press';
   import type { Calculator } from '../state/calculator.svelte';
 
   const { calc, run }: { calc: Calculator; run: (action: () => void) => void } = $props();
@@ -45,15 +46,13 @@
   });
 </script>
 
-<div class="chips" role="group" aria-label={t('chips.name')} bind:this={strip}>
+<div class="chips" role="group" aria-label={t('chips.name')} bind:this={strip} {@attach keepFocus}>
   {#each mounted ? CHIPS : CHIPS.slice(1) as percent (percent)}
     {const chosen = $derived(on === BigInt(percent) * 1000n)}
     <button
       type="button"
       class={{ on: chosen }}
       aria-pressed={chosen}
-      onpointerdown={(e) => e.preventDefault()}
-      onmousedown={(e) => e.preventDefault()}
       onclick={() => run(() => calc.chip(percent))}
       >{t('chips.chip', { value: formatPercent(BigInt(percent) * 1000n, calc.locale) })}</button
     >

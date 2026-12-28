@@ -2,7 +2,7 @@
 /* You pay */
 .total { flex: none; container-type: inline-size; border-top: 2px solid var(--ink); padding: 9px 0 11px; --lab: 74px; }
 .total.each { --lab: 100px; }
-.app .pay { display: flex; width: 100%; height: 50px; align-items: center; justify-content: space-between; white-space: nowrap; }
+.app .pay { cursor: pointer; display: flex; width: 100%; height: 50px; align-items: center; justify-content: space-between; white-space: nowrap; }
 .pay small { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 5px; }
 .pay b { --max: var(--total-max); font-size: min(var(--max), calc((100cqw - var(--lab)) / (var(--n) * .62))); font-weight: 700; letter-spacing: -.05em; line-height: 1; margin-bottom: 5px; }
 .pay b.sel { --max: 46px; padding: .03em .1em; --lab: 92px; }

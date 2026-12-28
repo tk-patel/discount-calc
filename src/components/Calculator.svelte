@@ -10,6 +10,7 @@
   import Keypad from './Keypad.svelte';
   import Modes from './Modes.svelte';
   import { readPlaces } from './places';
+  import { keepFocus } from './press';
   import Receipt from './Receipt.svelte';
   import TopBar from './TopBar.svelte';
   import Total from './Total.svelte';
@@ -198,7 +199,7 @@
     <div class="feed" hidden={sheetUp}>
       {#if hint}<InstallHint onshow={install} ondismiss={dismissHint} />{/if}
       {#key calc.generation}
-        <div class="paper">
+        <div class="paper" {@attach keepFocus}>
           <Receipt {calc} />
           <Adds {calc} {run} />
           <Total {calc} />

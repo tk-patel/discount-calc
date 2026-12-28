@@ -55,6 +55,13 @@ describe('size check', () => {
     expect(result.ok).toBe(true);
   });
 
+  it('counts the HTML as it is sent, uncompressed, and everything else gzipped', () => {
+    const page = `<link rel="stylesheet" href="/a.css"><p>${'é'.repeat(5_000)}</p>`;
+    const result = measure(dist({ 'index.html': page, 'a.css': 'p{}'.repeat(5_000) }));
+    expect(result.rows[0]!.bytes).toBe(Buffer.byteLength(page));
+    expect(result.rows[1]!.bytes).toBeLessThan(200);
+  });
+
   it('fails when JavaScript is over 40 KB', () => {
     const result = measure(
       dist({

@@ -156,7 +156,7 @@ for (const scale of [2, 3]) {
         await open(page, path);
         await totalIsWhole(page);
       }
-      await page.getByRole('textbox', { name: 'You pay' }).click();
+      await page.getByRole('textbox', { name: 'You pay' }).tap();
       await expect(page.locator('.pay b.sel')).toBeVisible();
       await totalIsWhole(page);
       await page.evaluate(() => (document.documentElement.dir = 'rtl'));
@@ -217,10 +217,10 @@ test('nothing moves under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   const running = () => page.evaluate(() => document.getAnimations().length);
-  for (const name of ['8', '0']) await page.locator('.keys button').getByText(name, { exact: true }).click();
-  await page.getByRole('button', { name: '+ Discount' }).click();
+  for (const name of ['8', '0']) await page.locator('.keys button').getByText(name, { exact: true }).tap();
+  await page.getByRole('button', { name: '+ Discount' }).tap();
   expect(await running()).toBe(0);
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Menu' }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await running()).toBe(0);
 });
@@ -228,25 +228,25 @@ test('nothing moves under reduced motion', async ({ page }) => {
 const STATES: [string, string, (page: Page) => Promise<unknown>][] = [
   ['empty', '/', async () => {}],
   ['stacked', TWO, async () => {}],
-  ['tax', TWO, (p) => p.getByRole('textbox', { name: 'Tax rate, percent' }).click()],
-  ['reverse', '/#v=1&c=USD&p=80', (p) => p.getByRole('textbox', { name: 'You pay' }).click()],
-  ['deal editor', '/#v=1&c=USD&p=18&q=2&s=2x30', (p) => p.getByRole('button', { name: '2 for $30.00' }).click()],
-  ['deals', '/', (p) => p.getByRole('button', { name: '+ Deal' }).click()],
-  ['country', '/', (p) => p.locator('.bar button').first().click()],
-  ['menu', '/', (p) => p.getByRole('button', { name: 'Menu' }).click()],
+  ['tax', TWO, (p) => p.getByRole('textbox', { name: 'Tax rate, percent' }).tap()],
+  ['reverse', '/#v=1&c=USD&p=80', (p) => p.getByRole('textbox', { name: 'You pay' }).tap()],
+  ['deal editor', '/#v=1&c=USD&p=18&q=2&s=2x30', (p) => p.getByRole('button', { name: '2 for $30.00' }).tap()],
+  ['deals', '/', (p) => p.getByRole('button', { name: '+ Deal' }).tap()],
+  ['country', '/', (p) => p.locator('.bar button').first().tap()],
+  ['menu', '/', (p) => p.getByRole('button', { name: 'Menu' }).tap()],
   [
     'share',
     TWO,
     async (p) => {
-      await p.getByRole('button', { name: 'Menu' }).click();
-      await p.getByRole('button', { name: 'Share this receipt' }).click();
+      await p.getByRole('button', { name: 'Menu' }).tap();
+      await p.getByRole('button', { name: 'Share this receipt' }).tap();
     },
   ],
   [
     'province',
     '/#v=1&c=CAD&p=80',
     async (p) => {
-      await p.getByRole('button', { name: '+ Tax' }).click();
+      await p.getByRole('button', { name: '+ Tax' }).tap();
     },
   ],
 ];
@@ -322,9 +322,9 @@ test.describe('measured in Chromium', () => {
         requestAnimationFrame(() => setTimeout(() => state.times.push(performance.now() - start)));
       }).observe(document.querySelector('.pay .sizer')!, { characterData: true, childList: true, subtree: true });
     });
-    await page.getByRole('textbox', { name: 'Price' }).click();
+    await page.getByRole('textbox', { name: 'Price' }).tap();
     for (const name of '1234567') {
-      await page.locator('.keys button').getByText(name, { exact: true }).click();
+      await page.locator('.keys button').getByText(name, { exact: true }).tap();
       await page.waitForTimeout(100);
     }
     const times = await page.evaluate(() => (window as unknown as { times: number[] }).times);

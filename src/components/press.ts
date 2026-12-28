@@ -3,6 +3,18 @@
 // Without `early`, every press arrives as a click.
 import type { Attachment } from 'svelte/attachments';
 
+/**
+ * For click-driven controls: a tap or click leaves focus on the value being edited. Only mousedown
+ * is cancelled. Cancelling pointerdown as well would stop WebKit sending the click after a touch.
+ */
+export const keepFocus: Attachment<HTMLElement> = (node) => {
+  const hold = (event: Event) => {
+    if (!(event.target as Element).matches('input')) event.preventDefault();
+  };
+  node.addEventListener('mousedown', hold);
+  return () => node.removeEventListener('mousedown', hold);
+};
+
 export const press = (act: () => void, early = true): Attachment<HTMLButtonElement> => (node) => {
   /** Presses already done on pointerdown whose click is still to come. */
   let done = 0;

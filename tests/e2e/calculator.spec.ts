@@ -1,5 +1,5 @@
 // The calculator screen, against the built site, so the Content-Security-Policy applies.
-import { expect, test as base, type Browser, type Page } from '@playwright/test';
+import { expect, test as base, type Browser, type Locator, type Page } from '@playwright/test';
 
 /** Every test fails on a console error, a warning or a policy violation. */
 const test = base.extend<{ quiet: void }>({
@@ -23,14 +23,14 @@ async function open(page: Page, path = '/') {
 }
 
 const key = (page: Page, name: string) =>
-  page.locator('.keys button').getByText(name, { exact: true }).click();
+  page.locator('.keys button').getByText(name, { exact: true }).tap();
 async function keys(page: Page, text: string) {
   for (const char of text) await key(page, char);
 }
 const chip = (page: Page, percent: number) =>
-  page.locator('.chips').getByRole('button', { name: `${percent}%`, exact: true }).click();
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
-const radio = (page: Page, name: string) => page.getByRole('radio', { name, exact: true }).click();
+  page.locator('.chips').getByRole('button', { name: `${percent}%`, exact: true }).tap();
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).tap();
+const radio = (page: Page, name: string) => page.getByRole('radio', { name, exact: true }).tap();
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const total = (page: Page) => field(page, 'You pay');
 const under = (page: Page) => page.locator('.under');
@@ -47,9 +47,9 @@ async function vector2(page: Page) {
 }
 
 async function pick(page: Page, country: string) {
-  await page.locator('.bar button').first().click();
+  await page.locator('.bar button').first().tap();
   await page.getByRole('searchbox', { name: 'Search countries' }).fill(country);
-  await page.locator('.countries .row').filter({ hasText: country }).first().click();
+  await page.locator('.countries .row').filter({ hasText: country }).first().tap();
 }
 
 test.describe('the sum', () => {
@@ -112,7 +112,7 @@ test.describe('the sum', () => {
     await expect(under(page)).toHaveText('You save $26.00, 32.5% off');
     const swap = page.locator('.swap');
     await expect(swap).toContainText('$56.00');
-    await swap.click();
+    await swap.tap();
     await expect(total(page)).toHaveValue('$56.00');
     await expect(swap).toContainText('$54.00');
   });
@@ -174,12 +174,12 @@ test.describe('tax and countries', () => {
     await expect(total(page)).toHaveValue('€56.00');
     await pick(page, 'United States');
     await expect(total(page)).toHaveValue('$60.62');
-    await field(page, 'Tax rate, percent').click();
+    await field(page, 'Tax rate, percent').tap();
     await radio(page, 'No tax');
     await expect(total(page)).toHaveValue('$56.00');
     await button(page, '+ Tax');
     await expect(total(page)).toHaveValue('$60.62');
-    await field(page, 'Price').click();
+    await field(page, 'Price').tap();
     await page.reload();
     await expect(total(page)).toHaveValue('$60.62');
   });
@@ -196,7 +196,7 @@ test.describe('tax and countries', () => {
       await expect(total(page)).toHaveValue('€44.80');
       const tax = lines(page).locator('.row.quiet');
       await expect(tax).toContainText('€7.47');
-      await tax.click();
+      await tax.tap();
       await expect(lines(page)).toContainText('Without tax');
       await expect(lines(page)).toContainText('€37.33');
       await expect(page.getByRole('radio', { name: 'In the price' })).toBeChecked();
@@ -250,9 +250,9 @@ test.describe('tax and countries', () => {
       await keys(page, '100');
       await chip(page, 25);
       await button(page, '+ Tax');
-      await page.getByRole('button', { name: /Quebec/ }).click();
+      await page.getByRole('button', { name: /Quebec/ }).tap();
       await expect(total(page)).toHaveValue('$86.23');
-      await field(page, 'Tax rate, percent').click();
+      await field(page, 'Tax rate, percent').tap();
       await radio(page, 'No tax');
       await button(page, '+ Tax');
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -262,7 +262,7 @@ test.describe('tax and countries', () => {
 
   test('country search matches name, currency and code', async ({ page }) => {
     await open(page);
-    await page.locator('.bar button').first().click();
+    await page.locator('.bar button').first().tap();
     const search = page.getByRole('searchbox', { name: 'Search countries' });
     const rows = page.locator('.countries .row');
     for (const [text, name] of [
@@ -284,13 +284,13 @@ test.describe('working backwards', () => {
   test('R1: what percent off is that?', async ({ page }) => {
     await open(page);
     await keys(page, '80');
-    await total(page).click();
+    await total(page).tap();
     await expect(page.getByRole('radio', { name: 'Find % off' })).toBeChecked();
     await keys(page, '52');
     await expect(field(page, 'Discount 1, percent')).toHaveValue('= 35%');
     await expect(under(page)).toHaveText('You save $28.00, 35% off');
     // Tapping the worked-out value makes it ordinary.
-    await field(page, 'Discount 1, percent').click();
+    await field(page, 'Discount 1, percent').tap();
     await expect(field(page, 'Discount 1, percent')).toHaveValue('35%');
     await expect(total(page)).toHaveValue('$52.00');
   });
@@ -299,7 +299,7 @@ test.describe('working backwards', () => {
     await open(page);
     await button(page, '+ Discount');
     await keys(page, '35');
-    await total(page).click();
+    await total(page).tap();
     await expect(page.getByRole('radio')).toHaveCount(1);
     await keys(page, '52');
     await expect(field(page, 'Price')).toHaveValue('= $80.00');
@@ -314,15 +314,15 @@ test.describe('working backwards', () => {
     await keys(page, '30');
     await button(page, '+ Tax');
     await keys(page, '8.25');
-    await total(page).click();
+    await total(page).tap();
     await keys(page, '100');
     await expect(field(page, 'Price')).toHaveValue('= $131.97');
-    await field(page, 'Discount 1, percent').click();
+    await field(page, 'Discount 1, percent').tap();
     await button(page, 'Clear');
     await button(page, 'Remove discount');
-    await field(page, 'Price').click();
+    await field(page, 'Price').tap();
     await button(page, 'Clear');
-    await total(page).click();
+    await total(page).tap();
     await keys(page, '100.05');
     await expect(field(page, 'Price')).toHaveValue('≈ $92.42');
     await expect(under(page)).toHaveText('Nearest price. It comes to $100.04');
@@ -333,7 +333,7 @@ test.describe('working backwards', () => {
     await keys(page, '80');
     await button(page, '+ Tax');
     await keys(page, '8.25');
-    await total(page).click();
+    await total(page).tap();
     await keys(page, '56.29');
     await expect(field(page, 'Discount 1, percent')).toHaveValue('= 35%');
   });
@@ -341,14 +341,14 @@ test.describe('working backwards', () => {
   test('too high, and 100% off', async ({ page }) => {
     await open(page);
     await keys(page, '80');
-    await total(page).click();
+    await total(page).tap();
     await keys(page, '95');
     await expect(under(page)).toHaveText('That’s more than the original price');
     await expect(lines(page)).toContainText('None');
-    await field(page, 'Price').click();
+    await field(page, 'Price').tap();
     await button(page, '+ Discount');
     await keys(page, '100');
-    await total(page).click();
+    await total(page).tap();
     await expect(page.getByRole('radio', { name: 'Find original price' })).toBeDisabled();
   });
 });
@@ -356,7 +356,7 @@ test.describe('working backwards', () => {
 test.describe('deals', () => {
   const deal = async (page: Page, name: string) => {
     await button(page, '+ Deal');
-    await page.getByRole('button', { name }).click();
+    await page.getByRole('button', { name }).tap();
   };
 
   test('vector 17: deal, discount and tax', async ({ page }) => {
@@ -381,7 +381,7 @@ test.describe('deals', () => {
     await keys(page, '30');
     await expect(total(page)).toHaveValue('$30.00');
     await button(page, 'Done');
-    await field(page, 'Price').click();
+    await field(page, 'Price').tap();
     await keys(page, '14');
     await expect(total(page)).toHaveValue('$28.00');
     await expect(under(page)).toHaveText('No saving with this deal');
@@ -391,7 +391,7 @@ test.describe('deals', () => {
     await open(page);
     await keys(page, '15');
     await deal(page, 'Another deal');
-    await field(page, 'How many you’re buying').click();
+    await field(page, 'How many you’re buying').tap();
     await keys(page, '5');
     await expect(total(page)).toHaveValue('$60.00');
     await button(page, 'Remove deal');
@@ -576,7 +576,7 @@ test.describe('memory and links', () => {
     await open(page);
     await vector2(page);
     await button(page, 'Menu');
-    await page.getByRole('button', { name: 'Share this receipt' }).click();
+    await page.getByRole('button', { name: 'Share this receipt' }).tap();
     await expect(page.locator('.slip')).toContainText('You save $35.20, 44% off');
     await button(page, 'Send link');
     const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
@@ -639,7 +639,7 @@ test.describe('when the sheets can’t be fetched', () => {
     await keys(page, '80');
     for (const open of [
       () => button(page, 'Menu'),
-      () => page.locator('.bar button').first().click(),
+      () => page.locator('.bar button').first().tap(),
       () => button(page, '+ Deal'),
     ]) {
       await open();
@@ -671,9 +671,9 @@ test.describe('chips and keys', () => {
       await page.emulateMedia({ reducedMotion: motion });
       await open(page, '/#v=1&c=USD&p=80&d=75p,5p');
       await expect.poll(() => shown(page)).toBe(true);
-      await field(page, 'Discount 2, percent').click();
+      await field(page, 'Discount 2, percent').tap();
       await expect.poll(() => shown(page)).toBe(true);
-      await field(page, 'Discount 1, percent').click();
+      await field(page, 'Discount 1, percent').tap();
       await expect.poll(() => shown(page)).toBe(true);
       expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
     });
@@ -717,12 +717,88 @@ test.describe('chips and keys', () => {
   test('“Add to Home Screen” opens the help on that section', async ({ page }) => {
     await open(page);
     await button(page, 'Menu');
-    await page.getByRole('button', { name: 'Add to Home Screen' }).click();
+    await page.getByRole('button', { name: 'Add to Home Screen' }).tap();
     await expect(page).toHaveURL(/\/help\/#install$/);
     await expect(page.getByRole('heading', { name: 'Adding it to your phone' })).toBeInViewport();
   });
 
   test('the dev keypad page is not in the built site', async ({ request }) => {
     expect((await request.get('/dev/keypad/')).status()).toBe(404);
+  });
+});
+
+// The flows above are touch taps. These are the other half: what a tap must not do, and a mouse.
+test.describe('touch and mouse', () => {
+  const focused = (page: Page) =>
+    page.evaluate(() => document.activeElement?.getAttribute('data-field') ?? '');
+
+  for (const how of ['tap', 'click'] as const) {
+    test(`a ${how} on any control leaves focus with the value being edited`, async ({ page }) => {
+      await open(page);
+      const press = (locator: Locator) => locator[how]();
+      const named = (name: string) => press(page.getByRole('button', { name, exact: true }));
+      await press(field(page, 'Price'));
+      await keys(page, '80');
+      expect(await focused(page)).toBe('price');
+
+      // Chips, adds, lines, the swap and the switches above the keys.
+      await press(page.locator('.chips').getByRole('button', { name: '20%', exact: true }));
+      await expect(total(page)).toHaveValue('$64.00');
+      expect(await focused(page)).toBe('price');
+      await named('+ Discount');
+      await named('Percent or amount');
+      await keys(page, '10');
+      await expect(total(page)).toHaveValue('$54.00');
+      await press(page.locator('.swap'));
+      await expect(total(page)).toHaveValue('$56.00');
+      expect(await focused(page)).toMatch(/^d\d+$/);
+      await named('+ Tax');
+      await keys(page, '10');
+      await press(page.getByRole('radio', { name: 'In the price' }));
+      await expect(total(page)).toHaveValue('$56.00');
+      expect(await focused(page)).toBe('tax');
+      await press(page.getByRole('radio', { name: 'Added at checkout' }));
+      await expect(total(page)).toHaveValue('$61.60');
+      await press(page.locator('.lines .row').first().locator('span').first());
+      expect(await focused(page)).toBe('price');
+      await named('New');
+      await named('Undo');
+      await expect(total(page)).toHaveValue('$61.60');
+      expect(await focused(page)).toBe('price');
+    });
+  }
+
+  test('works with a mouse: chips, reverse, a deal and the menu', async ({ page }) => {
+    await open(page);
+    await page.locator('.keys button').getByText('8', { exact: true }).click();
+    await page.locator('.keys button').getByText('0', { exact: true }).click();
+    await page.locator('.chips').getByRole('button', { name: '30%', exact: true }).click();
+    await expect(total(page)).toHaveValue('$56.00');
+    await total(page).click();
+    await page.getByRole('radio', { name: 'Find original price' }).click();
+    await page.getByRole('button', { name: '+ Deal', exact: true }).click();
+    await page.getByRole('button', { name: 'Buy 1, get 1 free' }).click();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('a swipe along the chips scrolls them and presses none', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Playwright can only swipe in Chromium');
+    await open(page);
+    await keys(page, '80');
+    const strip = page.locator('.chips');
+    const before = await strip.evaluate((el) => el.scrollLeft);
+    const box = (await strip.getByRole('button', { name: '30%', exact: true }).boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.synthesizeScrollGesture', {
+      x: Math.round(box.x + box.width / 2),
+      y: Math.round(box.y + box.height / 2),
+      xDistance: -120,
+      gestureSourceType: 'touch',
+    });
+    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + 50);
+    await expect(page.locator('.chips .on')).toHaveCount(0);
+    await expect(total(page)).toHaveValue('$80.00');
   });
 });

@@ -1,5 +1,7 @@
 <!-- A radio group above the keys: one tab stop, moved with the arrow keys. -->
 <script lang="ts" generics="T extends string">
+  import { keepFocus } from './press';
+
   interface Props {
     label: string;
     options: { value: T; label: string; disabled?: boolean }[];
@@ -22,7 +24,7 @@
   }
 </script>
 
-<div class="modes" role="radiogroup" aria-label={label} tabindex="-1" onkeydown={arrows}>
+<div class="modes" role="radiogroup" aria-label={label} tabindex="-1" onkeydown={arrows} {@attach keepFocus}>
   {#each options as option (option.value)}
     <button
       type="button"
@@ -31,8 +33,6 @@
       aria-checked={option.value === value}
       aria-disabled={option.disabled}
       tabindex={option.value === value ? 0 : -1}
-      onpointerdown={(e) => e.preventDefault()}
-      onmousedown={(e) => e.preventDefault()}
       onclick={() => !option.disabled && onpick(option.value)}>{option.label}</button
     >
   {/each}

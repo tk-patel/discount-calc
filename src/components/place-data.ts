@@ -13,6 +13,17 @@ interface Country {
   scheduled?: { from: string; standardRate: string | null }[];
 }
 
+/** Zones listed by area, as "Abidjan CI,Accra GH": a third of the size of the JSON object. */
+export function packZones(zones: Record<string, string>): Record<string, string> {
+  const areas: Record<string, string[]> = {};
+  for (const [zone, country] of Object.entries(zones)) {
+    const slash = zone.indexOf('/');
+    const area = slash < 0 ? '' : zone.slice(0, slash);
+    (areas[area] ??= []).push(`${zone.slice(slash + 1)} ${country}`);
+  }
+  return Object.fromEntries(Object.entries(areas).map(([area, list]) => [area, list.join()]));
+}
+
 export function packPlaces(): string {
   const packed: PackedPlaces = {
     c: Object.fromEntries(
@@ -27,7 +38,7 @@ export function packPlaces(): string {
       ]),
     ),
     p: canada.map((p) => [p.province, p.name, p.rate]),
-    z: timezones,
+    z: packZones(timezones),
   };
   return JSON.stringify(packed).replaceAll('<', '\\u003c');
 }

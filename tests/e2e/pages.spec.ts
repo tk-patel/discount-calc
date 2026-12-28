@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -208,10 +209,40 @@ test('host headers file sets the protections a meta tag cannot', () => {
     'Referrer-Policy:',
     'Permissions-Policy:',
     'Cross-Origin-Opener-Policy: same-origin',
+    'no-transform',
     'Strict-Transport-Security: max-age=31536000',
     'immutable',
   ])
     expect(headers).toContain(line);
   expect(headers).not.toContain('preload');
+
+  // no-transform stops the host writing scripts into pages, and stops compression too, so it is
+  // on /* (an unknown address can be anything) and taken off every file that isn't a page.
+  const rules = new Map(
+    headers
+      .split(/\n(?=\/)/)
+      .map((rule) => rule.split('\n'))
+      .map(([path, ...lines]) => [path!.trim(), lines.map((line) => line.trim()).filter(Boolean)]),
+  );
+  const cache = (lines: string[]) => lines.filter((line) => line.startsWith('Cache-Control:'));
+  expect(cache(rules.get('/*')!)).toEqual([
+    'Cache-Control: public, max-age=0, must-revalidate, no-transform',
+  ]);
+  const others = [...rules].filter(([path]) => path!.startsWith('/') && path !== '/*');
+  for (const [path, lines] of others) {
+    expect(lines[0], path).toBe('! Cache-Control');
+    expect(cache(lines), path).toHaveLength(1);
+    expect(cache(lines)[0], path).not.toContain('no-transform');
+  }
+  const covered = (file: string) =>
+    others.some(([path]) =>
+      path.endsWith('*') ? file.startsWith(path.slice(0, -1)) : file === path,
+    );
+  const assets = readdirSync('public', { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !/^[._]/.test(entry.name))
+    .map((entry) => `/${relative('public', join(entry.parentPath, entry.name))}`);
+  for (const file of [...assets, '/_astro/x.js', '/sw.js', '/robots.txt', '/sitemap.xml']) {
+    expect(covered(file), file).toBe(true);
+  }
   expect(headers).not.toContain('unsafe-inline');
 });

@@ -1,5 +1,6 @@
 // @ts-check
 // First-visit weight of dist/index.html against the budgets in PLAN.md section 8 (1 KB = 1024 bytes).
+// Everything is counted gzipped, except the HTML itself, which is sent as it is.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +42,9 @@ export function measure(distDir) {
   const html = readFileSync(join(distDir, 'index.html'), 'utf8');
   /** @type {Map<string, { type: 'html' | 'css' | 'js' | 'font', bytes: number }>} */
   const files = new Map();
-  files.set('/index.html', { type: 'html', bytes: gzipSync(html).length });
+  // HTML goes out uncompressed: no-transform in public/_headers, which keeps the host from
+  // writing scripts into it, stops compression too.
+  files.set('/index.html', { type: 'html', bytes: Buffer.byteLength(html) });
 
   /**
    * @param {string} ref
@@ -130,8 +133,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const result = measure(resolve(process.argv[2] ?? 'dist'));
   const kb = (/** @type {number} */ bytes) => `${(bytes / 1024).toFixed(2)} KB`;
   const line = (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ c) =>
-    console.log(`${a.padEnd(52)} ${b.padEnd(6)} ${c.padStart(10)}`);
-  line('First load of index.html (gzip)', 'type', 'size');
+    console.log(`${a.padEnd(60)} ${b.padEnd(6)} ${c.padStart(10)}`);
+  line('First load of index.html (gzip; HTML as sent, uncompressed)', 'type', 'size');
   for (const row of result.rows) line(row.path, row.type, kb(row.bytes));
   if (result.inlineJsBytes) line('inline scripts (already in index.html)', 'js', kb(result.inlineJsBytes));
   console.log('');

@@ -81,13 +81,13 @@ test('neither reads nor writes what the calculator has saved', async ({ page }) 
   await expect(total).toHaveValue('$48.50');
 
   // It works: a new price, another discount, a deal, and back to nothing.
-  await calculator.getByRole('textbox', { name: 'Price' }).click();
+  await calculator.getByRole('textbox', { name: 'Price' }).tap();
   await page.keyboard.type('100');
   await expect(total).toHaveValue('$60.62');
-  await calculator.getByRole('button', { name: '+ Deal' }).click();
-  await calculator.getByRole('button', { name: 'Buy 1, get 1 free' }).click();
+  await calculator.getByRole('button', { name: '+ Deal' }).tap();
+  await calculator.getByRole('button', { name: 'Buy 1, get 1 free' }).tap();
   await expect(total).toHaveValue('$60.62');
-  await calculator.getByRole('button', { name: 'New', exact: true }).click();
+  await calculator.getByRole('button', { name: 'New', exact: true }).tap();
   await expect(total).toHaveValue('$0.00');
 
   expect(await stored(page)).toBe(before);
@@ -98,7 +98,7 @@ test('keys and paste elsewhere in the article are not the calculator’s', async
   await page.goto('/stacked-discounts/');
   await draw(page);
   const total = embeds(page).first().getByRole('textbox', { name: 'You pay' });
-  await page.locator('h1').click();
+  await page.locator('h1').tap();
   await page.keyboard.type('999');
   await expect(total).toHaveValue('$48.50');
 });

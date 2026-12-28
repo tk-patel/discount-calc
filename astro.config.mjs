@@ -7,6 +7,9 @@ export default defineConfig({
   // Undecided. Without it there are no canonical, sitemap or share-image addresses.
   site: process.env.PUBLIC_SITE_URL || undefined,
   integrations: [svelte()],
+  // HTML is served uncompressed (public/_headers), so styles stay in files that are compressed
+  // and cached rather than being written into every page.
+  build: { inlineStylesheets: 'never' },
   security: {
     // A <meta> policy on every built page, with hashes for Astro's own scripts and styles.
     // Not applied by `astro dev`. Headers that a <meta> tag cannot set are in public/_headers.

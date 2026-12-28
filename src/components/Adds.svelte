@@ -10,26 +10,25 @@
   }
   const { calc, run }: Props = $props();
 
-  /** Taps leave focus where it was; a keyboard's press moves it to the new line. */
-  const hold = (event: Event) => event.preventDefault();
+  /** A keyboard's press moves focus to the new line; a tap leaves it where it was. */
   const go = (event: MouseEvent, action: () => void) => run(action, event.detail ? undefined : true);
 </script>
 
 <div class="adds">
   {#if calc.editingDeal}
-    <button type="button" onmousedown={hold} onclick={(e) => go(e, () => calc.done())}>{t('add.done')}</button>
-    <button type="button" onmousedown={hold} onclick={(e) => go(e, () => calc.removeDeal())}
+    <button type="button" onclick={(e) => go(e, () => calc.done())}>{t('add.done')}</button>
+    <button type="button" onclick={(e) => go(e, () => calc.removeDeal())}
       >{t(calc.hasDeal ? 'add.removeDeal' : 'add.justOne')}</button
     >
   {:else}
     {#if calc.discounts.length < MAX_DISCOUNTS}
-      <button type="button" onmousedown={hold} onclick={(e) => go(e, () => calc.addDiscount())}>{t('add.discount')}</button>
+      <button type="button" onclick={(e) => go(e, () => calc.addDiscount())}>{t('add.discount')}</button>
     {/if}
     {#if !calc.hasDeal}
       <button type="button" onclick={() => (calc.sheet = 'deals')}>{t('add.deal')}</button>
     {/if}
     {#if calc.taxMode === 'off'}
-      <button type="button" onmousedown={hold} onclick={(e) => go(e, () => calc.addTax())}>{t('add.tax')}</button>
+      <button type="button" onclick={(e) => go(e, () => calc.addTax())}>{t('add.tax')}</button>
     {/if}
   {/if}
 </div>

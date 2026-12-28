@@ -16,16 +16,29 @@ export interface Province {
 }
 
 let packed: PackedPlaces = { c: {}, p: [], z: {} };
+let zones: Record<string, string> = {};
 let currencies: Record<string, string> = {};
+
+/** Undoes packZones: each entry is a name, a space and a two-letter country. */
+export function unpackZones(packedZones: Record<string, string>): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const [area, list] of Object.entries(packedZones)) {
+    for (const entry of list.split(',')) {
+      found[(area && `${area}/`) + entry.slice(0, -3)] = entry.slice(-2);
+    }
+  }
+  return found;
+}
 
 export function readPlaces(): void {
   const block = document.getElementById('places');
   if (!block?.textContent) return;
   packed = JSON.parse(block.textContent) as PackedPlaces;
+  zones = unpackZones(packed.z);
   currencies = Object.fromEntries(Object.entries(packed.c).map(([code, row]) => [code, row[0]]));
 }
 
-export const locateData = () => ({ timezones: packed.z, currencies });
+export const locateData = () => ({ timezones: zones, currencies });
 export const countryCodes = () => Object.keys(packed.c);
 export const currencyOf = (country: string) => packed.c[country]?.[0];
 export const provinces = (): Province[] =>
