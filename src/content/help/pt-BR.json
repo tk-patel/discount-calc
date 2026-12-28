@@ -38,7 +38,7 @@
   "installTitle": "Como colocar no celular",
   "install": [
     "**iPhone ou iPad:** abra a calculadora no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.",
-    "**Android:** abra a calculadora no Chrome, abra o menu e toque em Instalar e criar atalho ou Adicionar à tela inicial."
+    "**Android:** abra a calculadora no Chrome, abra o menu, toque em Instalar e criar atalho e depois em Instalar. Em alguns celulares a opção se chama Instalar app ou Adicionar à tela inicial."
   ],
   "installText": "Depois ela abre como qualquer outro app. Após a primeira visita, também funciona sem sinal. No iPhone vale a pena fazer isso, porque o Safari pode apagar o que um site salvou se você ficar um tempo sem visitá-lo."
 }

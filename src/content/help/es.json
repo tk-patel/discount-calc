@@ -38,7 +38,7 @@
   "installTitle": "Añadirla al teléfono",
   "install": [
     "**iPhone o iPad:** abre la calculadora en Safari, toca Compartir y después Añadir a pantalla de inicio.",
-    "**Android:** abre la calculadora en Chrome, abre el menú y toca Instalar y crear acceso directo o Añadir a pantalla de inicio."
+    "**Android:** abre la calculadora en Chrome, abre el menú, toca Instalar y crear acceso directo y después Instalar. En algunos teléfonos la opción se llama Instalar aplicación o Añadir a pantalla de inicio."
   ],
   "installText": "Después se abre como cualquier otra aplicación. Tras la primera visita también funciona sin señal. En un iPhone merece la pena, porque Safari puede borrar lo que un sitio web ha guardado si pasas un tiempo sin visitarlo."
 }

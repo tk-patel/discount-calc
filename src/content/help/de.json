@@ -38,7 +38,7 @@
   "installTitle": "Auf das Handy holen",
   "install": [
     "**iPhone oder iPad:** Öffnen Sie den Rechner in Safari, tippen Sie auf „Teilen“ und dann auf „Zu Home-Bildschirm hinzufügen“.",
-    "**Android:** Öffnen Sie den Rechner in Chrome, öffnen Sie das Menü und tippen Sie auf „Installieren und Verknüpfung erstellen“ oder „Zum Startbildschirm hinzufügen“."
+    "**Android:** Öffnen Sie den Rechner in Chrome, öffnen Sie das Menü, tippen Sie auf „Installieren und Verknüpfung erstellen“ und dann auf „Installieren“. Auf manchen Handys heißt die Option „App installieren“ oder „Zum Startbildschirm hinzufügen“."
   ],
   "installText": "Dann öffnet er sich wie jede andere App. Nach dem ersten Besuch funktioniert er auch ohne Empfang. Auf dem iPhone lohnt sich das, weil Safari löschen kann, was eine Website gespeichert hat, wenn Sie sie eine Weile nicht besuchen."
 }

@@ -38,7 +38,7 @@
   "installTitle": "Adding it to your phone",
   "install": [
     "**iPhone or iPad:** open the calculator in Safari, tap Share, then Add to Home Screen.",
-    "**Android:** open the calculator in Chrome, open the menu, then tap Install app or Add to Home screen."
+    "**Android:** open the calculator in Chrome, open the menu, then tap Install and create shortcut, then Install. On some phones the option is called Install app or Add to Home screen."
   ],
   "installText": "It then opens like any other app. After your first visit it also works without a signal. On an iPhone this is worth doing, because Safari can delete what a website has saved if you do not visit it for a while."
 }

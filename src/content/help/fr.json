@@ -38,7 +38,7 @@
   "installTitle": "L’ajouter à votre téléphone",
   "install": [
     "**iPhone ou iPad :** ouvrez la calculatrice dans Safari, touchez Partager, puis Sur l’écran d’accueil.",
-    "**Android :** ouvrez la calculatrice dans Chrome, ouvrez le menu, puis touchez Installer et créer un raccourci ou Ajouter à l’écran d’accueil."
+    "**Android :** ouvrez la calculatrice dans Chrome, ouvrez le menu, touchez Installer et créer un raccourci, puis Installer. Sur certains téléphones, l’option s’appelle Installer l’application ou Ajouter à l’écran d’accueil."
   ],
   "installText": "Elle s’ouvre ensuite comme n’importe quelle appli. Après votre première visite, elle fonctionne aussi sans réseau. Sur un iPhone, cela vaut la peine, car Safari peut supprimer ce qu’un site web a enregistré si vous ne le visitez pas pendant un certain temps."
 }

@@ -9,28 +9,28 @@
     "caption": "Two items at $40.00 each",
     "lines": [
       [
-        "Price, 2 × $40.00",
+        "$40.00 × 2",
         "$80.00"
       ],
       [
-        "Buy 1, get 1 at 50% off",
+        "Buy 1, get 1 half price",
         "−$20.00"
       ]
     ],
     "total": "$60.00",
     "saving": "You save $20.00, 25% off. That is $30.00 each."
   },
-  "threeTitle": "3 for 2",
+  "threeTitle": "3 for the price of 2",
   "threeText": "Buy two and the third is free.",
   "three": {
     "caption": "Three items at $15.00 each",
     "lines": [
       [
-        "Price, 3 × $15.00",
+        "$15.00 × 3",
         "$45.00"
       ],
       [
-        "3 for 2",
+        "3 for the price of 2",
         "−$15.00"
       ]
     ],
@@ -43,7 +43,7 @@
     "caption": "Two items at $18.00 each, on offer at 2 for $30.00",
     "lines": [
       [
-        "Price, 2 × $18.00",
+        "$18.00 × 2",
         "$36.00"
       ],
       [
@@ -58,7 +58,7 @@
     "caption": "Three items at the same price and offer",
     "lines": [
       [
-        "Price, 3 × $18.00",
+        "$18.00 × 3",
         "$54.00"
       ],
       [

@@ -9,7 +9,7 @@
     "caption": "Dos artículos a 40,00 $ cada uno",
     "lines": [
       [
-        "Precio, 2 × 40,00 $",
+        "40,00 $ × 2",
         "80,00 $"
       ],
       [
@@ -26,7 +26,7 @@
     "caption": "Tres artículos a 15,00 $ cada uno",
     "lines": [
       [
-        "Precio, 3 × 15,00 $",
+        "15,00 $ × 3",
         "45,00 $"
       ],
       [
@@ -43,7 +43,7 @@
     "caption": "Dos artículos a 18,00 $ cada uno, en oferta a 2 por 30,00 $",
     "lines": [
       [
-        "Precio, 2 × 18,00 $",
+        "18,00 $ × 2",
         "36,00 $"
       ],
       [
@@ -58,7 +58,7 @@
     "caption": "Tres artículos con el mismo precio y la misma oferta",
     "lines": [
       [
-        "Precio, 3 × 18,00 $",
+        "18,00 $ × 3",
         "54,00 $"
       ],
       [
