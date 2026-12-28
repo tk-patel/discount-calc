@@ -8,7 +8,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 |---|---|
 | **Current phase** | 6, test and polish. Test version live at https://calc.digitalsquare.ca |
 | **Next, design (Opus)** | Nothing until 6.7, reviewing the finished build |
-| **Next, coding agent** | Fix what the independent test finds, then 6.1, 6.2 and 6.4 |
+| **Next, coding agent** | Connect the eight languages and the 折 mode (8.3, 8.4), brought forward by the owner; then 6.2 |
 | **Waiting on you** | An Android phone to test on, five people for 6.5, final name and domain, feedback address |
 
 ## Phases
@@ -23,7 +23,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | 5. Offline and sharing | Coding agent | 3 | Built; real-phone checks left |
 | 6. Test and polish | Both | 4, 5 | In progress |
 | 7. Launch | You + coding agent | 6 | Test version live |
-| 8. v1.1 | Both | 7 | Not started |
+| 8. v1.1 | Both | 7 | 8.3 and 8.4 started early at the owner's request |
 
 ## How to update this file
 
@@ -99,10 +99,10 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - [ ] 5.6 Everything works in aeroplane mode **Missing:** passes with the server stopped in Chromium and WebKit; not tried on a real phone
 
 ## Phase 6: Test and polish
-- [ ] 6.1 All PLAN section 8 budgets measured and met
-- [ ] 6.2 Accessibility: axe clean, VoiceOver and TalkBack walkthroughs, 200% text
+- [ ] 6.1 All PLAN section 8 budgets measured and met **Missing:** JavaScript is 39.9 KB by gzip -9 but about 44 KB as Cloudflare sends it, headers included. Everything else measured is met: 86 KB in total on the wire, 17–20 ms tap to total at 4x throttle on GitHub, largest paint about 0.5 s or less, no movement
+- [ ] 6.2 Accessibility: axe clean, VoiceOver and TalkBack walkthroughs, 200% text **Missing:** VoiceOver and TalkBack walkthroughs; the problems the independent test found are fixed, with tests
 - [ ] 6.3 Real devices: small iPhone, large iPhone, mid-range Android, iPad, desktop browsers
-- [ ] 6.4 Country checks: US, Canada (QC), UK, Germany, India, Japan, Kuwait, Brazil, Switzerland
+- [x] 6.4 Country checks: US, Canada (QC), UK, Germany, India, Japan, Kuwait, Brazil, Switzerland `(independent test, Playwright; Vietnam's 1 January change also checked on the live site)`
 - [ ] 6.5 Timed test against rivals with 5+ people
 - [ ] 6.6 Fix what 6.5 shows, then retest
 - [ ] 6.7 Design review of the finished build
@@ -118,7 +118,7 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 ## Phase 8: v1.1
 - [ ] 8.1 Compare A vs B
 - [ ] 8.2 Basket with running total
-- [ ] 8.3 Eight languages, each checked by a native speaker
+- [ ] 8.3 Eight languages, each checked by a native speaker **Missing:** app text is drafted and machine-reviewed twice; connecting it is in progress; guide pages and native checks are to do
 - [ ] 8.4 折 input mode (with Chinese)
 - [ ] 8.5 Cash rounding line
 - [ ] 8.6 US manufacturer coupon tax switch
@@ -162,12 +162,15 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - The font has no ₹ ₩ ₺ ৳ signs. They come from fonts on the device and may look different on Android or Windows.
 - A few tax rates rest on older or indirect sources, and currency and tax type for unlisted countries are unchecked. See src/data/NOTES.md.
 - Research was desk-based. No users have been interviewed or timed yet (6.5).
-- JavaScript is 39.7 KB of the 40 KB limit, so there is little room for new features.
+- JavaScript is 39.9 KB of the 40 KB limit by gzip -9, and about 44 KB on the wire with Cloudflare's lighter compression.
+- Cloudflare adds its own rules to robots.txt for the whole domain. They block Baidu's crawler, which matters once Chinese is live.
 
 ## Session log
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-28 | Owner | Asked for the eight languages next. |
+| 2026-12-28 | Claude (Opus, with Sonnet agents) | Independent test: no maths errors, 17 findings. Fixed and live (7939960), every GitHub check passing. |
 | 2026-12-28 | Owner | Tried the live site on their iPhone: the keypad works fine. |
 | 2026-12-28 | Claude (Opus, with Sonnet agents) | Phases 0 and 2–5 built, tested and put live at calc.digitalsquare.ca. |
 | 2026-12-28 | Owner | Approved the Till receipt design. Building goes to the coding agent. |
