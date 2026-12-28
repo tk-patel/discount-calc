@@ -75,9 +75,14 @@ jobs:
       - run: npm run size
 
   e2e:
-    name: Playwright
+    name: Playwright (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # One job per browser, each running every spec for it.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -87,12 +92,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/

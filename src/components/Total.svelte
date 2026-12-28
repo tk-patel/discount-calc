@@ -72,12 +72,17 @@
   $effect(() => {
     const pay = cash(calc.pay);
     const saved = calc.result.saved > 0n && !calc.found;
-    const sentence = saved
+    const total = saved
       ? t('total.spokenSaved', { pay, amount: cash(calc.result.saved), percent })
       : t('total.spoken', { pay });
-    if (!calc.ready || pay === quiet) return;
+    // Whatever stands in the savings' place is said too, and with the total, so it is said once.
+    // "Receipt cleared" speaks for itself, and the first hint is not news.
+    const note = under && 'note' in under && under.note !== t('hint.empty') ? under.note : '';
+    const shown = calc.input.price || calc.pay ? total : '';
+    const sentence = note && shown ? t('total.spokenNote', { total: shown, note }) : note || shown;
+    if (!calc.ready || (pay === quiet && !note)) return;
     quiet = null;
-    const timer = setTimeout(() => (spoken = calc.input.price || calc.pay ? sentence : ''), 600);
+    const timer = setTimeout(() => (spoken = sentence), 600);
     return () => clearTimeout(timer);
   });
 
@@ -87,7 +92,8 @@
   }
 </script>
 
-<div class={['total', { each }]}>
+<!-- With very many very dear items the two amounts take a line each. -->
+<div class={['total', { each, long: each.length + text.length > 30 }]}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="pay" onclick={tap}>
     <span>{t('total.pay')}{#if each}<small>{each}</small>{/if}</span>

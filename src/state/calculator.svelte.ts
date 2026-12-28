@@ -9,8 +9,6 @@ import {
   locate,
   MAX_DISCOUNTS,
   MAX_QUANTITY,
-  parseAmount,
-  parsePercent,
   PERCENT_LIMITS,
   pressKey,
   typedFromValue,
@@ -22,6 +20,7 @@ import {
   type ReverseInput,
   type TypedLimits,
 } from '../engine';
+import type { parseAmount, parsePercent } from '../engine/parse';
 // From its own module: the barrel would not let it be shaken free.
 import { canFindPercentOff } from '../engine/reverse';
 import {
@@ -31,6 +30,7 @@ import {
   locateData,
   modeToAdd,
   provinces,
+  superseded,
   type TaxMode,
 } from '../components/places';
 import { decimals } from '../components/format';
@@ -40,6 +40,12 @@ import type { Preferences, Snapshot } from './types';
 
 export type DealField = 'buy' | 'get' | 'percent' | 'count' | 'amount' | 'qty';
 /** The value being edited. Discounts are "d" and their id. */
+/** What reads pasted text. It arrives with the sheets (components/Sheets.svelte). */
+export interface Readers {
+  parseAmount: typeof parseAmount;
+  parsePercent: typeof parsePercent;
+}
+
 export type FieldId = 'price' | 'tax' | 'pay' | DealField | `d${number}`;
 
 export interface DiscountLine {
@@ -138,8 +144,16 @@ export class Calculator {
     this.ready = true;
   }
 
-  #store(): void {
-    if (!this.embedded) savePreferences(this.#prefs);
+  /**
+   * Makes one change to the preferences, here and on the device. The device's copy is read again
+   * first, so what another tab has saved meanwhile is kept.
+   */
+  #update(change: (prefs: Preferences) => void): void {
+    change(this.#prefs);
+    if (this.embedded) return;
+    const saved = loadPreferences();
+    change(saved);
+    savePreferences(saved);
   }
 
   // ---------------------------------------------------------------- derived
@@ -205,13 +219,12 @@ export class Calculator {
   start(hash: string, languages: readonly string[], timeZone: string | undefined): void {
     this.locale = safeLocale(languages);
     this.#prefs = loadPreferences();
-    this.#prefs.visits += 1;
-    this.#store();
+    this.#update((prefs) => (prefs.visits += 1));
 
     const here = this.#here(languages, timeZone);
     if (!this.openLink(hash, here)) {
       const last = loadCalculation();
-      if (last) this.#load(last);
+      if (last) this.#load(this.#current(last));
       else this.#enter(here.country, here.currency);
     }
     this.ready = true;
@@ -220,6 +233,26 @@ export class Calculator {
   #here(languages: readonly string[], timeZone: string | undefined) {
     const { country } = this.#prefs;
     return locate(country ? { country } : null, timeZone, languages, locateData());
+  }
+
+  /** A rate that went out of date while the receipt was put away gives way to today's. */
+  #current(last: Snapshot): Snapshot {
+    const { tax } = last.input;
+    if (tax.mode === 'off' || !tax.rate) return last;
+    const rate = typedFromValue(tax.rate, 3);
+    const saved = this.#prefs.taxByCountry[last.country];
+    const chosen = saved?.typed && typedValue(saved.rate, 3) === tax.rate;
+    const usual = defaultTax(last.country).rate;
+    if (chosen || !usual || !superseded(last.country, rate)) return last;
+    return { ...last, input: { ...last.input, tax: { ...tax, rate: typedValue(usual, 3) } } };
+  }
+
+  /** The rate to start from: the shopper's own, else the province's or the country's today. */
+  #rateFor(country: string, province: string | null): string {
+    const saved = this.#prefs.taxByCountry[country];
+    if (saved?.rate && (saved.typed || !superseded(country, saved.rate))) return saved.rate;
+    const chosen = country === 'CA' && provinces().find((p) => p.code === province)?.rate;
+    return chosen || defaultTax(country).rate;
   }
 
   /** A shared link. Its country and tax are for this receipt only: preferences stay. */
@@ -252,7 +285,13 @@ export class Calculator {
             percent: text(deal.percent, 3),
           }
         : deal
-          ? { ...NO_DEAL, kind: 'setPrice', count: String(deal.count), amount: text(deal.amount, places) }
+          ? {
+              ...NO_DEAL,
+              kind: 'setPrice',
+              count: String(deal.count),
+              // "For 0" is a price; only an empty box means there is none yet.
+              amount: typedFromValue(deal.amount, places),
+            }
           : { ...NO_DEAL };
     this.discounts = input.discounts.map((d) => ({
       id: this.#nextId++,
@@ -261,9 +300,7 @@ export class Calculator {
     }));
     this.taxMode = input.tax.mode;
     this.taxRate =
-      input.tax.mode === 'off'
-        ? (this.#prefs.taxByCountry[country]?.rate ?? '')
-        : text(input.tax.rate, 3);
+      input.tax.mode === 'off' ? this.#rateFor(country, province) : text(input.tax.rate, 3);
     this.#reset();
     this.generation += 1;
   }
@@ -273,9 +310,8 @@ export class Calculator {
     this.country = country;
     this.currency = currency;
     this.province = country === 'CA' ? this.#prefs.province : null;
-    const tax = this.#prefs.taxByCountry[country] ?? defaultTax(country);
-    this.taxMode = tax.mode;
-    this.taxRate = tax.rate;
+    this.taxMode = this.#prefs.taxByCountry[country]?.mode ?? defaultTax(country).mode;
+    this.taxRate = this.#rateFor(country, this.province);
   }
 
   #reset(): void {
@@ -291,7 +327,8 @@ export class Calculator {
   /** Keeps the receipt for an hour, as it reads on screen. */
   save(): void {
     if (this.embedded) return;
-    const input = this.input;
+    // While a total is typed over "You pay", what leaving that field would keep.
+    const input = this.found ? { ...this.typed, ...this.#committed(this.found) } : this.input;
     const nothing = !input.price && !input.deal && !input.discounts.some((d) => d.value);
     if (nothing) {
       clearCalculation();
@@ -320,7 +357,7 @@ export class Calculator {
     if (id === 'price') this.price = value;
     else if (id === 'tax') {
       this.taxRate = value;
-      this.#rememberTax();
+      this.#rememberTax(value);
     } else if (id === 'pay') this.payTyped = value;
     else if (id === 'qty') this.qty = value;
     else if (isDealField(id)) this.draft = { ...this.draft, [id]: value };
@@ -557,16 +594,17 @@ export class Calculator {
   }
 
   /** Pasted text goes into the line being edited. */
-  paste(text: string): void {
+  paste(text: string, read: Readers | null): void {
     this.#dismiss();
     const id = this.active;
     const { decimals: places, max } = this.limits(id);
     const context = { locale: this.locale, currency: this.currency };
     const isAmount = places === this.decimals && max === amountLimits(this.currency).max;
     let value: bigint | null;
-    if (max === COUNT_LIMITS.max) {
+    if (!read) value = null;
+    else if (max === COUNT_LIMITS.max) {
       value = /^\s*\d{1,3}\s*$/.test(text) ? BigInt(text.trim()) : null;
-    } else value = isAmount ? parseAmount(text, context) : parsePercent(text, context);
+    } else value = isAmount ? read.parseAmount(text, context) : read.parsePercent(text, context);
 
     if (value === null) {
       this.badPaste = true;
@@ -592,11 +630,11 @@ export class Calculator {
   addTax(): void {
     this.#dismiss();
     this.#leave();
-    if (this.country === 'CA' && !this.province && !this.#prefs.taxByCountry.CA?.rate) {
+    if (this.country === 'CA' && !this.province && !this.#rateFor('CA', null)) {
       this.sheet = 'province';
       return;
     }
-    this.taxRate ||= this.#prefs.taxByCountry[this.country]?.rate || defaultTax(this.country).rate;
+    this.taxRate ||= this.#rateFor(this.country, this.province);
     this.#showTax(this.#linkTax ?? modeToAdd(this.country));
   }
 
@@ -615,14 +653,23 @@ export class Calculator {
     this.#leave();
     const chosen = provinces().find((p) => p.code === code);
     this.province = chosen?.code ?? null;
-    this.#prefs.province = this.province;
+    this.#update((prefs) => (prefs.province = this.province));
     this.taxRate = chosen?.rate ?? '';
+    // A rate typed earlier gives way to the province just chosen.
+    this.#rememberTax('');
     this.#showTax('added');
   }
 
-  #rememberTax(): void {
-    this.#prefs.taxByCountry[this.country] = { mode: this.taxMode, rate: this.taxRate };
-    this.#store();
+  /** The mode, and the rate only when the shopper has just changed it. */
+  #rememberTax(typed?: string): void {
+    const { country, taxMode: mode } = this;
+    this.#update((prefs) => {
+      const before = prefs.taxByCountry[country];
+      prefs.taxByCountry[country] =
+        typed === undefined
+          ? { ...(before ?? { rate: '' }), mode }
+          : { mode, rate: typed, ...(typed && { typed: true }) };
+    });
   }
 
   // ---------------------------------------------------------------- country
@@ -634,8 +681,7 @@ export class Calculator {
     if (!currency) return;
     const before = this.decimals;
     const changed = country !== this.country;
-    this.#prefs.country = country;
-    this.#store();
+    this.#update((prefs) => (prefs.country = country));
     if (changed) this.#enter(country, currency);
     else this.currency = currency;
     this.#refit(before, decimals(currency));
@@ -770,29 +816,33 @@ export class Calculator {
     return typed;
   }
 
+  /** What a worked-out value becomes once it is kept: nothing changes if there is none. */
+  #committed(found: Found): Partial<CalcInput> {
+    if (found.kind === 'price') return { price: found.price };
+    if (found.kind !== 'percent') return {};
+    if (!found.amountOff) return { discounts: [] };
+    // Keep the percentage only if it takes off exactly the same money.
+    const percent: Discount = { kind: 'percent', value: found.percent };
+    const tried = calculate({ ...this.typed, discounts: [percent] });
+    const same = tried.lines[0]?.saving === found.amountOff;
+    return { discounts: [same ? percent : { kind: 'amount', value: found.amountOff }] };
+  }
+
   /** Makes what was worked out an ordinary value. */
   #commit(): void {
-    const found = this.found;
+    const kept = this.found ? this.#committed(this.found) : {};
     this.payTyped = null;
-    if (found?.kind === 'price') {
-      this.price = found.price ? typedFromValue(found.price, this.decimals) : '';
-      return;
+    if (kept.price !== undefined) {
+      this.price = kept.price ? typedFromValue(kept.price, this.decimals) : '';
     }
-    if (found?.kind !== 'percent') return;
-    const line = this.discounts[0];
-    if (!found.amountOff) {
-      this.discounts = [];
-      return;
+    if (kept.discounts) {
+      const id = this.discounts[0]?.id;
+      this.discounts = kept.discounts.map(({ kind, value }) => ({
+        id: id ?? this.#nextId++,
+        unit: kind,
+        raw: typedFromValue(value, kind === 'percent' ? 3 : this.decimals),
+      }));
     }
-    // Keep the percentage only if it takes off exactly the same money.
-    const tried = calculate({ ...this.typed, discounts: [{ kind: 'percent', value: found.percent }] });
-    const same = tried.lines[0]?.saving === found.amountOff;
-    const next: DiscountLine = {
-      id: line?.id ?? this.#nextId++,
-      unit: same ? 'percent' : 'amount',
-      raw: typedFromValue(same ? found.percent : found.amountOff, same ? 3 : this.decimals),
-    };
-    this.discounts = [next];
   }
 
   setFind(find: Find): void {
@@ -816,8 +866,7 @@ export class Calculator {
   }
 
   hintSeen(): void {
-    this.#prefs.installHintShown = true;
-    this.#store();
+    this.#update((prefs) => (prefs.installHintShown = true));
   }
 }
 
@@ -831,7 +880,10 @@ function isDealField(id: FieldId): id is DealField {
 function safeLocale(languages: readonly string[]): string {
   for (const language of languages) {
     try {
-      if (Intl.NumberFormat.supportedLocalesOf(language).length) return language;
+      // Latin digits, so amounts, typed values and the keys always match.
+      if (Intl.NumberFormat.supportedLocalesOf(language).length) {
+        return new Intl.Locale(language, { numberingSystem: 'latn' }).toString();
+      }
     } catch {
       // Not a language tag.
     }

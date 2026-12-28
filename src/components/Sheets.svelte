@@ -1,4 +1,12 @@
-<!-- Every sheet, in one file fetched on demand. -->
+<!-- Every sheet, and what reads pasted text, in one file fetched on demand. -->
+<script module lang="ts">
+  import strings from 'virtual:sheet-strings';
+  import { addStrings } from '../i18n';
+
+  addStrings(strings);
+  export { parseAmount, parsePercent } from '../engine/parse';
+</script>
+
 <script lang="ts">
   import type { Calculator } from '../state/calculator.svelte';
   import CountrySheet from './CountrySheet.svelte';

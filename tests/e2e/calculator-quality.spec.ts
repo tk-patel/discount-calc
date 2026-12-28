@@ -1,19 +1,7 @@
 // PLAN.md section 8 on the screen itself: sizes, targets, accessibility, shift and speed.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
-
-const test = base.extend<{ quiet: void }>({
-  quiet: [
-    async ({ page }, use) => {
-      const problems: string[] = [];
-      page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
-      page.on('pageerror', (error) => problems.push(error.message));
-      await use();
-      expect(problems).toEqual([]);
-    },
-    { auto: true },
-  ],
-});
+import { expect, type Page } from '@playwright/test';
+import { test } from './problems';
 
 test.use({ locale: 'en-US', timezoneId: 'America/New_York' });
 
@@ -185,7 +173,7 @@ for (const scale of [2, 3]) {
         for (const gap of spread) expect(gap).toBeLessThan(0.1);
         // What is seen is that text; the input over it paints nothing.
         for (const input of await page.locator('.lines input.value').all()) {
-          await expect(input).toHaveCSS('opacity', '0');
+          await expect(input).toHaveCSS('-webkit-text-fill-color', 'rgba(0, 0, 0, 0)');
         }
       }
     });
@@ -297,13 +285,44 @@ test.describe('measured in Chromium', () => {
         }).observe({ type: 'layout-shift', buffered: true });
       });
       await open(page, path);
-      await page.waitForTimeout(800);
+      // Late shifts come from the font and from what loads when the page is idle.
+      await page.waitForLoadState('load');
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((done) => (window.requestIdleCallback ?? setTimeout)(done));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
       const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift);
       console.log(`layout shift, ${name}: ${shift.toFixed(4)}`);
       expect(shift).toBeLessThan(0.02);
       await context.close();
     });
   }
+
+  test('layout shift on load: a restored receipt on a slow phone', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    // The empty page is painted well before the script that restores the receipt.
+    await page.route('**/_astro/*.js', async (route) => {
+      await new Promise((done) => setTimeout(done, 800));
+      await route.continue();
+    });
+    await page.addInitScript(() => {
+      const state = window as unknown as { shift: number };
+      state.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as { value: number }[]) {
+          state.shift += entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await open(page, TWO);
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.02);
+    await context.close();
+  });
 
   test('tap to updated total is within 50 ms at a quarter of the speed', async ({ page }) => {
     await open(page, TWO);
@@ -323,9 +342,13 @@ test.describe('measured in Chromium', () => {
       }).observe(document.querySelector('.pay .sizer')!, { characterData: true, childList: true, subtree: true });
     });
     await page.getByRole('textbox', { name: 'Price' }).tap();
-    for (const name of '1234567') {
+    for (const [i, name] of [...'1234567'].entries()) {
       await page.locator('.keys button').getByText(name, { exact: true }).tap();
-      await page.waitForTimeout(100);
+      // One tap at a time: the next waits until this one is on screen and timed.
+      await page.waitForFunction(
+        (count) => (window as unknown as { times: number[] }).times.length >= count,
+        i + 1,
+      );
     }
     const times = await page.evaluate(() => (window as unknown as { times: number[] }).times);
     console.log(`tap to painted total, 4x throttle: ${times.map((t) => t.toFixed(1)).join(', ')} ms`);

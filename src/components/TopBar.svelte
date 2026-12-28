@@ -11,7 +11,8 @@
   const toggle = (name: 'country' | 'menu') => (calc.sheet = calc.sheet === name ? null : name);
 </script>
 
-<header class="bar" inert={calc.sheet !== null}>
+<!-- Not a <header>: inside the main landmark that reads as a second banner. -->
+<div class="bar" inert={calc.sheet !== null}>
   <div>
     <button
       type="button"
@@ -25,4 +26,4 @@
   <button type="button" aria-label={t('bar.menu')} onclick={() => toggle('menu')}>
     <svg width="22" height="22" aria-hidden="true"><path d="M4 7h14M4 15h14" /></svg>
   </button>
-</header>
+</div>

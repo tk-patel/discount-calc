@@ -1,10 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { collectProblems } from './problems';
 
 test('index page loads cleanly and passes axe', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-  page.on('pageerror', (error) => errors.push(error.message));
+  const errors = collectProblems(page);
 
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);

@@ -14,16 +14,8 @@
 
   let sheet: HTMLElement;
 
-  $effect(() => {
-    const from = document.activeElement as HTMLElement | null;
-    // Never back into a value: focusing one would change the line being edited.
-    const opener = from?.dataset.field ? null : from;
-    sheet.focus({ preventScroll: true });
-    return () => {
-      // After the screen underneath is shown again.
-      queueMicrotask(() => opener?.isConnected && opener.focus({ preventScroll: true }));
-    };
-  });
+  // Calculator.svelte gives focus back once the sheets are gone.
+  $effect(() => sheet.focus({ preventScroll: true }));
 
   /** Goes back down the way it came up. */
   function leave() {

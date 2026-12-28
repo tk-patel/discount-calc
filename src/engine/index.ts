@@ -42,8 +42,7 @@ export {
   type ReverseInput,
 } from './reverse';
 
-/** Pasted or hardware-typed text to a value; null when it can't be read safely. */
-export { parseAmount, parsePercent, type AmountContext } from './parse';
+// Reading pasted text is ./parse, left out of here so the app can load it on demand.
 
 /** Keypad entry of literal digits. */
 export {

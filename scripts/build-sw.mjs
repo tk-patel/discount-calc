@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { minify } from 'vite';
 
 const dist = resolve(process.argv[2] ?? 'dist');
 const template = readFileSync(new URL('../src/sw/sw.js', import.meta.url), 'utf8');
@@ -29,8 +30,11 @@ const urls = files.map((file) => {
 });
 const version = hash.digest('hex').slice(0, 12);
 
-writeFileSync(
-  join(dist, 'sw.js'),
-  template.replace('__VERSION__', version).replace('= __PRECACHE__;', `= ${JSON.stringify(urls)};`),
-);
+const source = template
+  .replace('__VERSION__', version)
+  .replace('= __PRECACHE__;', `= ${JSON.stringify(urls)};`);
+// Every first visit downloads it, so its comments and spacing are not sent.
+const { code, errors } = await minify('sw.js', source);
+if (errors.length) throw new Error(`build-sw: ${errors[0]?.message}`);
+writeFileSync(join(dist, 'sw.js'), code);
 console.log(`sw.js: version ${version}, ${urls.length} files precached`);

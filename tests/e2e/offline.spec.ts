@@ -2,6 +2,7 @@
 // built site from its own small server, so "offline" is real (the server is stopped) and an update
 // is a second build put in its place.
 import { expect, test as base, type Page } from '@playwright/test';
+import { collectProblems } from './problems';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -113,10 +114,8 @@ const cacheNames = (page: Page) => page.evaluate(() => caches.keys());
 const shownBuild = (page: Page) => page.locator('body').getAttribute('data-build');
 
 function problems(page: Page) {
-  const found: string[] = [];
-  page.on('pageerror', (error) => found.push(error.message));
+  const found = collectProblems(page);
   page.on('requestfailed', (request) => found.push(`failed: ${request.url()}`));
-  page.on('console', (message) => message.type() === 'error' && found.push(message.text()));
   page.on('dialog', (dialog) => {
     found.push(`dialog: ${dialog.message()}`);
     void dialog.dismiss();

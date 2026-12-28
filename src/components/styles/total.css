@@ -12,3 +12,11 @@
 .note { padding-top: 5px; color: var(--ink-soft); line-height: 1.35; }
 .note.strong { color: var(--ink); font-weight: 600; }
 .app .undo { height: 44px; margin-block: -10px; padding: 0 0 0 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; color: var(--ink); }
+
+/* Both amounts too long to share a line: "You pay … each" above, the total below */
+@container (max-width: 340px) {
+  .total.long .pay { flex-direction: column; align-items: stretch; justify-content: center; }
+  .total.long .pay > span { display: flex; justify-content: space-between; gap: 8px; }
+  .total.long .pay small { margin: 0; font-size: 11px; }
+  .total.long .pay b { align-self: flex-end; margin: 0; --lab: 0px; }
+}

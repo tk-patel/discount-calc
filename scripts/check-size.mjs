@@ -121,6 +121,10 @@ export function measure(distDir) {
     }
   }
 
+  // The page registers the service worker once it is idle. What the worker then keeps for offline
+  // use is not counted, the worker itself is.
+  if (existsSync(join(distDir, 'sw.js'))) add('/sw.js', '/index.html', 'js');
+
   const rows = [...files].map(([path, file]) => ({ path, ...file }));
   const total = rows.reduce((sum, row) => sum + row.bytes, 0);
   // Inline scripts are already inside the HTML row, so they add to JS but not to the total.

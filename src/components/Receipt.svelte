@@ -1,5 +1,6 @@
 <!-- The lines of the receipt. -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { calculate, formatRate, formatTyped } from '../engine';
   import { around, t, type Key } from '../i18n';
   import type { Calculator, DealField, FieldId } from '../state/calculator.svelte';
@@ -41,6 +42,15 @@
     return { i, j, pay: calculate({ ...calc.input, discounts }).pay };
   });
 
+  /** The button can move or go with the swap: focus stays with it, or returns to the line. */
+  async function swapLines(event: MouseEvent, i: number, j: number) {
+    const held = document.activeElement === event.currentTarget;
+    calc.swap(i, j);
+    await tick();
+    if (!held) return;
+    (lines.querySelector<HTMLElement>('.swap') ?? lines.querySelector<HTMLElement>('[data-active] input'))?.focus({ preventScroll: true });
+  }
+
   const DEAL_LABELS: Record<DealField, Key> = {
     buy: 'field.buy',
     get: 'field.get',
@@ -75,7 +85,8 @@
   // ---- scrolling: keep the edited line in view, and fade the top only while lines hide there
   let lines: HTMLElement;
   let more = $state.raw(false);
-  const fade = () => (more = lines.scrollTop > 1);
+  // A scroll event can still arrive as the receipt is taken away.
+  const fade = () => (more = (lines?.scrollTop ?? 0) > 1);
 
   /** The newest lines sit by the total; scroll up only as far as the edited one needs. */
   function reveal() {
@@ -116,11 +127,8 @@
   function grow(node: HTMLElement) {
     if (calc.ready && performance.now() - born > 200) node.classList.add('new');
   }
-  let born = $state.raw(0);
-  $effect(() => {
-    void calc.generation;
-    born = performance.now();
-  });
+  // A restore draws a new receipt (see Calculator.svelte), so this is when its lines arrived.
+  const born = performance.now();
 </script>
 
 {#snippet priceValue()}
@@ -141,12 +149,15 @@
       </div>
     {/each}
   {:else}
-    <div class="row" data-active={calc.active === 'price' || null} onclick={(e) => tap(e, 'price')}>
+    <div
+      class={['row', { long: many && priceText.length + cash(calc.result.subtotal).length > 26 }]}
+      data-active={calc.active === 'price' || null} onclick={(e) => tap(e, 'price')}>
       {#if many}
         <span class="times">
           {@render priceValue()}
           <button
             type="button"
+            style:--n={String(calc.quantity).length + 2}
             aria-label={t('line.timesName', { count: calc.quantity })}
             onclick={(e) => {
               e.stopPropagation();
@@ -213,7 +224,7 @@
           <span>{cash(-(calc.result.lines[i]?.saving ?? 0n), true)}</span>
         </div>
         {#if swap?.i === i}
-          <button type="button" class="swap" onclick={() => calc.swap(swap.i, swap.j)}>
+          <button type="button" class="swap" onclick={(e) => swapLines(e, swap.i, swap.j)}>
             <svg width="18" height="20" aria-hidden="true"><path d="M5 17V3M2 6l3-3 3 3M13 3v14M10 14l3 3 3-3" /></svg>
             <span>{t('line.swap')}</span><b>{cash(swap.pay)}</b>
           </button>

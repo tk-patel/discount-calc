@@ -59,7 +59,11 @@ body:has(> #calculator) {
 }
 
 /* A value is ordinary text, so it sits on the line's baseline and nothing clips it. The real
-   input lies over it, unseen: it takes focus, typing and paste, and is what screen readers read. */
+   input lies over it: it takes focus, typing and paste, and is what screen readers read. Its own
+   text is clear, not the whole box: iOS offers no Paste on something it can't see. */
+.app[tabindex]:focus {
+  outline: none;
+}
 .app .box {
   position: relative;
   display: inline-block;
@@ -79,11 +83,26 @@ body:has(> #calculator) {
   margin: 0;
   padding: 0;
   border: 0;
-  opacity: 0;
+  border-radius: 0;
+  appearance: none;
+  background: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  forced-color-adjust: none;
+  outline: none;
+  text-align: right;
   direction: ltr;
   /* Under 16px, iOS zooms in on focus. */
   font-size: 16px;
   cursor: pointer;
+}
+.app input.value::selection {
+  background: transparent;
+  color: transparent;
+}
+.app input.value:focus-visible {
+  outline: none;
 }
 .app .pay input.value {
   top: 0;
@@ -121,8 +140,10 @@ body:has(> #calculator) {
 .app .times button {
   height: 44px;
   min-width: 44px;
-  /* The target is wider than "× 2": the dotted leader starts where the text ends. */
-  margin-inline-end: calc(3ch - 44px);
+  /* The target can be wider than its text ("× 2"): the dotted leader starts where the text
+     ends. --n is the text's length in characters. */
+  margin-inline-end: min(0px, calc(var(--n) * 1ch - 44px));
+  text-align: start;
   white-space: nowrap;
 }
 .app .about:empty {
@@ -205,4 +226,22 @@ body:has(> #calculator) {
   .app .modes {
     min-height: 54px;
   }
+}
+
+/* Forced colours drop backgrounds, which is all that marks these out. */
+@media (forced-colors: active) {
+  .app .sel,
+  .app :is(.chips, .modes) .on {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .app .typing::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+html[data-restoring] .app:not([data-ready]) .paper {
+  visibility: hidden;
 }

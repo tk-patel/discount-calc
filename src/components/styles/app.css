@@ -6,8 +6,11 @@
   text-align: start; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .app :focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .app :is(.bar, .chips, .modes, .keys, .adds, .hint) :focus-visible { outline-color: var(--on-till); }
+/* A pressed chip or mode is itself white, so its ring is drawn in ink. */
+.app :is(.chips, .modes) .on:focus-visible { outline-color: var(--ink); }
 .app p, .app h2 { margin: 0; }
 .app svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .till { position: relative; height: 100%; width: 100%; display: flex; flex-direction: column; background: var(--till);
-  padding-top: env(safe-area-inset-top); }
+  /* Physical sides: a phone's cut-out does not move with the writing direction. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }

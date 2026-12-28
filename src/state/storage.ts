@@ -37,7 +37,7 @@ export function loadPreferences(): Preferences {
   const taxes = saved.taxByCountry;
   if (typeof taxes === 'object' && taxes !== null) {
     for (const [country, entry] of Object.entries(taxes as Fields)) {
-      const { mode, rate } = (entry ?? {}) as Fields;
+      const { mode, rate, typed } = (entry ?? {}) as Fields;
       if (
         code(country) &&
         (mode === 'added' || mode === 'included' || mode === 'off') &&
@@ -45,7 +45,7 @@ export function loadPreferences(): Preferences {
         /^(\d{1,3}(\.\d{0,3})?)?$/.test(rate) &&
         Number(rate) <= 100
       ) {
-        taxByCountry[country] = { mode, rate };
+        taxByCountry[country] = typed === true ? { mode, rate, typed } : { mode, rate };
       }
     }
   }

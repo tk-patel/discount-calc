@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { collectProblems } from './problems';
 
 const pages = [
   '/help/',
@@ -14,13 +15,13 @@ const pages = [
 
 /** Console errors, uncaught errors and blocked-by-CSP events. */
 async function watch(page: Page) {
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    // The 404 page is meant to arrive with status 404.
-    if (message.type() === 'error' && !(page.url().includes('404') && /404/.test(message.text())))
-      problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
+  // The 404 page is meant to arrive with status 404.
+  const problems = collectProblems(
+    page,
+    [],
+    ['error'],
+    (text) => page.url().includes('404') && /404/.test(text),
+  );
   await page.exposeFunction('reportViolation', (text: string) => problems.push(text));
   await page.addInitScript(() =>
     document.addEventListener('securitypolicyviolation', (event) => {

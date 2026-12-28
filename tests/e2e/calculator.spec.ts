@@ -1,19 +1,6 @@
 // The calculator screen, against the built site, so the Content-Security-Policy applies.
-import { expect, test as base, type Browser, type Locator, type Page } from '@playwright/test';
-
-/** Every test fails on a console error, a warning or a policy violation. */
-const test = base.extend<{ quiet: void }>({
-  quiet: [
-    async ({ page }, use) => {
-      const problems: string[] = [];
-      page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
-      page.on('pageerror', (error) => problems.push(error.message));
-      await use();
-      expect(problems).toEqual([]);
-    },
-    { auto: true },
-  ],
-});
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import { test } from './problems';
 
 test.use({ locale: 'en-US', timezoneId: 'America/New_York' });
 
@@ -440,6 +427,8 @@ test.describe('keyboard, paste and soft keyboards', () => {
 
     await field(page, 'Price').focus();
     await page.keyboard.press('Tab');
+    await expect(page.locator('.chips [tabindex="0"]')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(field(page, 'Discount 1, percent')).toBeFocused();
     await expect(page.locator('.lines .box:has(input:focus)').locator('..')).not.toHaveCSS(
       'outline-style',
@@ -790,13 +779,22 @@ test.describe('touch and mouse', () => {
     const strip = page.locator('.chips');
     const before = await strip.evaluate((el) => el.scrollLeft);
     const box = (await strip.getByRole('button', { name: '30%', exact: true }).boundingBox())!;
+    // There has to be somewhere to go, or the last check would mean nothing.
+    expect(await strip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(before + 50);
+    // A finger, event by event: Chromium's synthesized scroll gesture does nothing on Linux.
     const session = await page.context().newCDPSession(page);
-    await session.send('Input.synthesizeScrollGesture', {
-      x: Math.round(box.x + box.width / 2),
-      y: Math.round(box.y + box.height / 2),
-      xDistance: -120,
-      gestureSourceType: 'touch',
-    });
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 8; step++) {
+      // The pause is part of the gesture, not a wait for the page.
+      await page.waitForTimeout(20);
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x - step * 15, y }],
+      });
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + 50);
     await expect(page.locator('.chips .on')).toHaveCount(0);
     await expect(total(page)).toHaveValue('$80.00');

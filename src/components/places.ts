@@ -53,27 +53,36 @@ function today(): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
+const rates = (standard: string) => ({
+  standardRate: standard || null,
+  reducedRates: [],
+  sourceUrl: null,
+  checkedOn: null,
+});
+
+/** The country's standard rate on `date`. */
+function standardOn(row: PackedPlaces['c'][string], date: string): string {
+  const [, , standard, ...changes] = row;
+  const scheduled = changes.map(([from, rate]) => ({ from, ...rates(rate) }));
+  return ratesOn({ ...rates(standard), scheduled }, date).standardRate ?? '';
+}
+
 /** How tax starts in a country before the shopper has chosen anything. */
 export function defaultTax(country: string): { mode: TaxMode; rate: string } {
   const row = packed.c[country];
-  if (!row) return { mode: 'off', rate: '' };
-  const [, mode, standard, ...changes] = row;
-  const entry = {
-    standardRate: standard || null,
-    reducedRates: [],
-    sourceUrl: null,
-    checkedOn: null,
-    scheduled: changes.map(([from, rate]) => ({
-      from,
-      standardRate: rate || null,
-      reducedRates: [],
-      sourceUrl: null,
-      checkedOn: null,
-    })),
-  };
   // Where tax is added at the till (US, Canada) it waits for "+ Tax".
-  if (mode !== 'i') return { mode: 'off', rate: '' };
-  return { mode: 'included', rate: ratesOn(entry, today()).standardRate ?? '' };
+  if (row?.[1] !== 'i') return { mode: 'off', rate: '' };
+  return { mode: 'included', rate: standardOn(row, today()) };
+}
+
+/** A rate the data had for this country and has since replaced. */
+export function superseded(country: string, rate: string): boolean {
+  const row = packed.c[country];
+  if (!row) return false;
+  const [, , standard, ...changes] = row;
+  const past = [standard, ...changes.filter(([from]) => from <= today()).map(([, r]) => r)];
+  const same = (other: string) => other !== '' && Number(other) === Number(rate);
+  return past.some(same) && !same(standardOn(row, today()));
 }
 
 /** The mode "+ Tax" turns on. */

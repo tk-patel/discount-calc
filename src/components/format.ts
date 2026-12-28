@@ -43,11 +43,14 @@ export const symbol = (currency: string, locale: string): string =>
 export const decimals = (currency: string): number =>
   once(`d ${currency}`, () => currencyDecimals(currency));
 
+/** Keeps an amount with right-to-left letters from reordering the sentence around it. */
+const isolate = (text: string) => (/[\u0590-\u08ff\ufb1d-\ufefc]/.test(text) ? `\u2068${text}\u2069` : text);
+
 export const money = (value: bigint, currency: string, locale: string, signed = false): string =>
-  formatMoney(value, currency, locale, { signed });
+  isolate(formatMoney(value, currency, locale, { signed }));
 
 /** An amount as it is being typed, with the currency sign where the locale puts it. */
 export function typedMoney(raw: string, currency: string, locale: string): string {
   const { pre, post } = moneyAffix(currency, locale);
-  return pre + formatTyped(raw, locale) + post;
+  return isolate(pre + formatTyped(raw, locale) + post);
 }

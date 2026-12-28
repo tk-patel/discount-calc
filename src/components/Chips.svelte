@@ -12,6 +12,23 @@
     calc.chipTarget?.unit === 'percent' ? typedValue(calc.chipTarget.raw, 3) : -1n,
   );
 
+  // One Tab stop, on the pressed chip or the first, moved along with the arrow keys.
+  let moved = $state.raw<number | null>(null);
+  const stop = $derived(
+    moved ?? CHIPS.find((percent) => on === BigInt(percent) * 1000n) ?? 10,
+  );
+  function arrows(event: KeyboardEvent) {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const chips = [...strip.querySelectorAll('button')];
+    const rtl = getComputedStyle(strip).direction === 'rtl';
+    const at = chips.indexOf(event.target as HTMLButtonElement);
+    const to = (at + (rtl ? -step : step) + chips.length) % chips.length;
+    moved = CHIPS[to]!;
+    chips[to]!.focus();
+  }
+
   // The server draws the strip from 10. The 5 joins it once the strip can be scrolled past it,
   // so nothing is seen to move.
   let strip: HTMLElement;
@@ -46,13 +63,23 @@
   });
 </script>
 
-<div class="chips" role="group" aria-label={t('chips.name')} bind:this={strip} {@attach keepFocus}>
+<div
+  class="chips"
+  role="toolbar"
+  aria-label={t('chips.name')}
+  tabindex="-1"
+  bind:this={strip}
+  onkeydown={arrows}
+  onfocusout={(e) => !strip.contains(e.relatedTarget as Node) && (moved = null)}
+  {@attach keepFocus}
+>
   {#each mounted ? CHIPS : CHIPS.slice(1) as percent (percent)}
     {const chosen = $derived(on === BigInt(percent) * 1000n)}
     <button
       type="button"
       class={{ on: chosen }}
       aria-pressed={chosen}
+      tabindex={percent === stop ? 0 : -1}
       onclick={() => run(() => calc.chip(percent))}
       >{t('chips.chip', { value: formatPercent(BigInt(percent) * 1000n, calc.locale) })}</button
     >

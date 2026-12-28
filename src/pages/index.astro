@@ -1,4 +1,5 @@
 ---
+import { createHash } from 'node:crypto';
 import Calculator from '../components/Calculator.svelte';
 import { packPlaces } from '../components/place-data';
 import Base from '../layouts/Base.astro';
@@ -11,12 +12,18 @@ import '../components/styles/controls.css';
 import '../components/styles/sheet.css';
 import '../components/styles/sizes.css';
 import '../styles/base.css';
+
+// Runs before the first paint. With a link or a receipt from the past hour to restore, the empty
+// paper is held back, so it doesn't appear and then jump. If the app never arrives, it shows.
+const restoring = `try{var d=document.documentElement.dataset;if(/^#v=/.test(location.hash)||Date.now()-JSON.parse(localStorage.getItem('dc.calc.v1')).time<36e5){d.restoring='';setTimeout(function(){delete d.restoring},5e3)}}catch(e){}`;
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(restoring).digest('base64')}`);
 ---
 
 <Base>
   <script type="application/json" id="places" is:inline set:html={packPlaces()} />
   <!-- Drawn here at build time and hydrated by the script below: the one island, without the
        weight of Astro's island loader. -->
+  <script is:inline set:html={restoring} />
   <div id="calculator" data-feedback={FEEDBACK_EMAIL}><Calculator feedback={FEEDBACK_EMAIL} /></div>
   <script>
     import { hydrate } from 'svelte';

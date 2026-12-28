@@ -1,19 +1,7 @@
 // The calculator inside the guide articles (layouts/CalculatorSlot.astro), PLAN.md section 11.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
-
-const test = base.extend<{ quiet: void }>({
-  quiet: [
-    async ({ page }, use) => {
-      const problems: string[] = [];
-      page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
-      page.on('pageerror', (error) => problems.push(error.message));
-      await use();
-      expect(problems).toEqual([]);
-    },
-    { auto: true },
-  ],
-});
+import { expect, type Page } from '@playwright/test';
+import { test } from './problems';
 
 test.use({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
 

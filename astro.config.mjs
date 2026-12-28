@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
+import { splitStrings } from './scripts/split-strings.mjs';
 
 export default defineConfig({
   output: 'static',
@@ -10,6 +11,53 @@ export default defineConfig({
   // HTML is served uncompressed (public/_headers), so styles stay in files that are compressed
   // and cached rather than being written into every page.
   build: { inlineStylesheets: 'never' },
+  // Don't preload what the page has already loaded by the time of a dynamic import: WebKit says
+  // so in the console. A plugin, because Astro drops `vite.build.modulePreload` for the client.
+  vite: {
+    plugins: [
+      splitStrings(),
+      {
+        // Vite wraps every dynamic import in a helper that preloads the chunk's own imports and
+        // styles. Ours have no styles and import only what the page has, so the helper is 1 KB and
+        // one request for nothing. The build fails if a lazy chunk ever gets styles.
+        name: 'plain-dynamic-imports',
+        enforce: 'pre',
+        applyToEnvironment: (environment) => environment.name === 'client',
+        resolveId: (id) => (id === '\0vite/preload-helper.js' ? id : null),
+        load: (id) =>
+          id === '\0vite/preload-helper.js'
+            ? 'export const __vitePreload = (load) => load();'
+            : null,
+        generateBundle(_options, bundle) {
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type === 'chunk' && chunk.isDynamicEntry && chunk.viteMetadata?.importedCss.size) {
+              this.error(`${chunk.fileName} is loaded on demand and has styles, which need the helper.`);
+            }
+          }
+        },
+      },
+      {
+        name: 'no-repeat-preload',
+        configEnvironment(environment) {
+          if (environment !== 'client') return;
+          return {
+            build: {
+              modulePreload: {
+                // Every page's own scripts have these two. The calculator page, which is the only
+                // one to ask for the sheets, has the Svelte runtime as well.
+                resolveDependencies: (file, deps) =>
+                  deps.filter(
+                    (dep) =>
+                      !/\/(offline|preload-helper)\./.test(dep) &&
+                      !(file.includes('Sheets.') && /\/index-client\./.test(dep)),
+                  ),
+              },
+            },
+          };
+        },
+      },
+    ],
+  },
   security: {
     // A <meta> policy on every built page, with hashes for Astro's own scripts and styles.
     // Not applied by `astro dev`. Headers that a <meta> tag cannot set are in public/_headers.

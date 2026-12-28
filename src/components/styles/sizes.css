@@ -21,6 +21,8 @@
   .hint { display: none; }
 }
 @container app (max-width: 350px) {
+  .row.long, .app .row.long { font-size: 11px; gap: 4px; justify-content: space-between; }
+  .row.long > i { display: none; }
   .till { --gutter: 8px; --pad: 12px; --text: 13px; font-size: 13px; }
   .adds { gap: 9px; }
   .app .bar button { padding: 0 6px; }
@@ -51,8 +53,11 @@
   .till:not(:has(.sheet)) .bar { grid-area: 1/1; }
   .feed { grid-area: 2/1; }
   .till > :is(.chips, .modes) { grid-area: 1/2; }
-  .till > .keys { grid-area: 2/2; grid-auto-rows: 1fr; padding-inline-end: max(8px, env(safe-area-inset-right)); }
+  .till > .keys { grid-area: 2/2; grid-auto-rows: 1fr; }
   .app .keys button { height: auto; }
   .till > .slot { display: none; }
+  /* The paper runs to the screen's edge here, so its last line clears the home indicator. */
+  .total { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+  .total:has(.undo) { padding-bottom: max(11px, env(safe-area-inset-bottom)); }
   .adds { left: 25%; }
 }

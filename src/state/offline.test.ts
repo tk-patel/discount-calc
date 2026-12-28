@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerServiceWorker, watchOnline } from './offline';
+import { registerServiceWorker } from './offline';
+import { watchOnline } from './online';
 
 afterEach(() => {
   vi.unstubAllGlobals();
