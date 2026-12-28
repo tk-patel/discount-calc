@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Direction 2: Swing tag</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600..900&display=block">
+<style>
+/* Static mockup. ?theme=dark|light forces a theme. */
+:root{color-scheme:light dark;
+  --tag:light-dark(#ff9fbd,#3b0a1c); --ink:light-dark(#3b0418,#ffb3ca); --pad:light-dark(#3b0418,#1d030c);
+  --padink:light-dark(#ffc4d6,#ffb3ca); --rule:color-mix(in srgb,var(--padink) 18%,transparent);
+  --save:light-dark(#00573a,#5fe3a8); --saveink:light-dark(#fff,#00291b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{background:var(--pad)}
+body{display:flex;flex-direction:column;max-width:480px;margin:auto;background:var(--tag);color:var(--ink);
+  font:700 20px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+button{font:inherit;font-variant-numeric:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+header{flex:none;height:44px;display:flex;justify-content:space-between;padding:0 6px;position:relative}
+header button{min-width:44px;padding:0 10px}
+.eyelet{position:absolute;left:50%;top:-34px;translate:-50% 0;stroke:var(--ink)}
+.eyelet circle{fill:var(--pad);stroke:light-dark(#ffe3ec,#ffb3ca)}
+.face{flex:1;display:flex;flex-direction:column;padding:0 16px;container-type:size}
+.pay{flex:1;width:100%;text-align:start;display:flex;flex-direction:column;justify-content:center}
+.pay b{display:block;white-space:nowrap;font-weight:900;letter-spacing:-.025em;line-height:.76;margin-top:20px;
+  font-size:min(calc(100cqw/(var(--n)*.4)),calc((100cqh - 92px)/.74))}
+.save{flex:none;align-self:flex-start;margin:4px 0 12px;background:var(--save);color:var(--saveink);font-size:24px;font-weight:800;
+  padding:9px 14px 8px;border-radius:4px;rotate:-2deg}
+/* The sum reads left to right: 80, minus 24, minus 11.20, plus 3.70 */
+.sum{flex:none;display:flex;border-top:2px solid var(--ink)}
+.sum div{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}
+.sum button{flex:1 0 auto;min-width:74px;height:60px;padding:0 4px 0 12px;text-align:start;border-inline-end:2px solid var(--ink)}
+.sum span{display:block;font-size:17px;font-weight:600;margin-bottom:5px}
+.sum .on{background:var(--ink);color:var(--tag)}
+.sum .plus{flex:none;min-width:48px;width:48px;padding:0;border:0;font-size:32px;text-align:center}
+.pad{flex:none;background:var(--pad);color:var(--padink);padding-bottom:env(safe-area-inset-bottom)}
+.chips{display:flex;overflow-x:auto;scrollbar-width:none;font-size:22px}
+.chips button{flex:none;width:53px;height:46px}
+.chips .sel{background:var(--padink);color:#3b0418}
+.keys{display:grid;grid-template-columns:repeat(4,1fr)}
+.keys button{height:clamp(48px,8.4dvh,64px);font-size:34px;font-weight:800;border-top:1px solid var(--rule);border-inline-end:1px solid var(--rule)}
+.keys button:active{background:var(--rule)}
+.keys .fn{font-size:20px;font-weight:700;border-inline-end:0}
+svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header><button aria-label="Country and currency: United States, dollars">US $</button>
+<svg class="eyelet" width="60" height="74"><path d="M27 0C22 22 36 34 30 56M35 0c-3 20-12 34-5 56" stroke-width="2"/><circle cx="30" cy="57" r="9" stroke-width="4"/></svg>
+<button aria-label="Menu"><svg width="22" height="22"><path d="M4 7h14M4 15h14"/></svg></button></header>
+<main class="face">
+  <button class="pay">You pay<b class="hero" style="--n:6">$48.50</b></button>
+  <p class="save">Save $35.20, 44% off</p>
+</main>
+<div class="sum"><div><button><span>Price</span>$80.00</button><button><span>30% off</span>−$24.00</button><button class="on"><span>Extra 20%</span>−$11.20</button><button><span>Tax 8.25%</span>+$3.70</button></div><button class="plus" aria-label="Add a discount or deal">+</button></div>
+<div class="pad">
+<div class="chips"><button>10%</button><button>15%</button><button class="sel">20%</button><button>25%</button><button>30%</button><button>40%</button><button>50%</button><button>60%</button><button>70%</button><button>75%</button><button>80%</button><button>90%</button></div>
+<div class="keys"><button>1</button><button>2</button><button>3</button><button class="fn" aria-label="Delete"><svg width="26" height="22"><path d="M9 4h14v14H9l-7-7zM13 8.5l5 5M18 8.5l-5 5"/></svg></button><button>4</button><button>5</button><button>6</button><button class="fn">% / $</button><button>7</button><button>8</button><button>9</button><button class="fn">Next</button><button>.</button><button>0</button><button>00</button><button class="fn">New</button></div>
+</div>
+<script>{const t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t}</script>
+</body>
+</html>

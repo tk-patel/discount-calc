@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Direction 3: Quiet dial</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..700&display=block">
+<style>
+/* Static mockup. ?theme=dark|light forces a theme. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0e0e0e); --pad:light-dark(#ececea,#191919); --ink:light-dark(#141414,#f3f3f1);
+  --quiet:light-dark(#62625f,#a2a29d); --hair:light-dark(#dededb,#2c2c2b); --tick:light-dark(#a9a9a5,#5c5c59);
+  --save:light-dark(#c23a00,#ff8248)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{background:var(--pad)}
+body{display:flex;flex-direction:column;max-width:480px;margin:auto;background:var(--bg);color:var(--ink);
+  font:400 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+button{font:inherit;font-variant-numeric:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+header{flex:none;height:44px;display:flex;justify-content:space-between;color:var(--quiet);padding:0 10px}
+header button{min-width:44px;padding:0 10px}
+.top{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 20px}
+.pay{container-type:inline-size;flex:none;margin:auto 0;padding-block:2px 10px;width:100%;text-align:start}
+.pay b{display:block;white-space:nowrap;font-weight:300;letter-spacing:-.03em;line-height:.95;margin-inline-start:-.04em;
+  font-size:min(84px,calc(100cqw/(var(--n)*.5)))}
+.pay span{color:var(--save);font-weight:500}
+.lines{overflow-y:auto;scrollbar-width:none;flex:0 1 auto}
+.row{height:44px;display:flex;align-items:center;justify-content:space-between;width:100%;border-top:1px solid var(--hair)}
+.row span{color:var(--quiet)}
+.row.on,.row.on span{color:var(--ink);font-weight:600}
+.add{color:var(--quiet);justify-content:flex-start;gap:24px;display:flex;border-top:1px solid var(--hair)}
+.add button{height:44px}
+/* One dial does two jobs: tap a number to set the discount, read the true total off the coloured ticks */
+.dial{flex:none;overflow-x:auto;scrollbar-width:none;background:var(--pad);border-top:1px solid var(--hair)}
+.track{position:relative;width:836px;height:58px;display:flex;align-items:flex-end;--at:calc((var(--p)/5 - .5)*44px)}
+.track::before,.track::after{content:"";position:absolute;top:0;inset-inline-start:0;height:16px;width:100%;
+  --t:repeating-linear-gradient(90deg,var(--c) 0 1.5px,#0000 1.5px 8.8px);background:var(--t);background-position-x:4px;--c:var(--tick)}
+.track::after{--c:var(--save);width:calc(var(--at) + 1px);height:22px;background-size:auto}
+.track button{flex:none;width:44px;height:58px;padding-top:24px;color:var(--quiet);font-size:16px}
+.track .set{color:var(--ink);font-weight:600}
+.track .sel{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.keys{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--pad);padding-bottom:env(safe-area-inset-bottom)}
+.keys button{height:clamp(48px,8.4dvh,64px);font-size:27px}
+.keys button:active{background:var(--hair)}
+.keys .fn{font-size:16px;color:var(--quiet)}
+svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* Short screens: the two add buttons move up beside the country, so every line stays visible */
+@media(max-height:600px){.add{position:fixed;top:0;left:50%;translate:-50% 0;border:0;white-space:nowrap}.pay{padding-block:0 5px}.pay b{font-size:min(64px,calc(100cqw/(var(--n)*.5)))}.track,.track button{height:54px}}
+</style>
+</head>
+<body>
+<header><button aria-label="Country and currency: United States, dollars">US $</button><button aria-label="Menu"><svg width="22" height="22"><path d="M4 7h14M4 15h14"/></svg></button></header>
+<main class="top">
+  <button class="pay" aria-label="You pay $48.50. You save $35.20, 44% off"><b class="hero" style="--n:6">$48.50</b><span>You save $35.20, 44% off</span></button>
+  <div class="lines">
+    <button class="row"><span>Price</span>$80.00</button>
+    <button class="row"><span>30% off</span>−$24.00</button>
+    <button class="row on"><span>Extra 20% off</span>−$11.20</button>
+    <button class="row"><span>Tax 8.25%</span>+$3.70</button>
+    <div class="add"><button>+ Discount</button><button>+ Deal</button></div>
+  </div>
+</main>
+<div class="dial"><div class="track" style="--p:44"><button>5</button><button>10</button><button>15</button><button class="sel">20</button><button>25</button><button class="set">30</button><button>35</button><button>40</button><button>45</button><button>50</button><button>55</button><button>60</button><button>65</button><button>70</button><button>75</button><button>80</button><button>85</button><button>90</button><button>95</button></div></div>
+<div class="keys"><button>1</button><button>2</button><button>3</button><button class="fn" aria-label="Delete"><svg width="26" height="22"><path d="M9 4h14v14H9l-7-7zM13 8.5l5 5M18 8.5l-5 5"/></svg></button><button>4</button><button>5</button><button>6</button><button class="fn">% / $</button><button>7</button><button>8</button><button>9</button><button class="fn">Next</button><button>.</button><button>0</button><button>00</button><button class="fn">New</button></div>
+<script>{const t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;document.querySelector('.dial').scrollLeft=40}</script>
+</body>
+</html>
