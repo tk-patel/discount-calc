@@ -31,6 +31,7 @@
   "total.pay": "تدفع",
   "total.each": "{amount} للقطعة",
   "total.spoken": "المبلغ الذي تدفعه {pay}",
+  "total.spokenNote": "{total}. {note}",
   "total.spokenSaved": "المبلغ الذي تدفعه {pay}. توفّر {amount}، بخصم {percent}",
 
   "hint.empty": "اكتب السعر ثم اختر الخصم",
@@ -102,7 +103,7 @@
   "deals.other": "عرض آخر",
   "deals.quantity": "بلا عرض، أكثر من قطعة فقط",
   "deals.percentOff": "خصم {percent}",
-  "deals.about": "النسب تمثل التوفير الفعلي على كل ما تأخذه.",
+  "deals.about": "النسب تمثّل التوفير الفعلي على كل ما تأخذه.",
   "deals.free": "اشترِ {buy} واحصل على {get} مجانًا",
   "deals.part": "اشترِ {buy} وخذ {get} بخصم {percent}",
   "deals.for": "{count} بسعر {amount}",

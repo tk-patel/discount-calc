@@ -30,8 +30,8 @@ Punctuation: ja and zh use 、。： and full-width ？（）; Hindi ends full s
 | Term | Choice | Reason | Rejected |
 |---|---|---|---|
 | X off | 减{value} | Cannot be read as "pay X%" | {value}折扣, 打{value}, 优惠{value} on lines (less clearly a subtraction) |
-| You pay | 应付 (screen), 实付 (shared receipt) | Till and order-screen words | 您支付 |
-| tax | 税; 价内含税 / 结账加税 | Country-neutral | 增值税, 消费税 (country-specific) |
+| You pay | 应付 | Till and order-screen word | 您支付, 实付 (means already paid) |
+| tax | 税; 价格含税 / 结账加税 | Country-neutral | 增值税, 消费税 (country-specific) |
 | items | 件 | Retail counter | 个 |
 | deal | 活动 / 优惠活动 | What shops call promotions | 交易, 套餐 |
 | BOGO, 2nd half price | 买一送一, 第二件半价 | Fixed retail phrases | literal versions |
@@ -77,25 +77,26 @@ Google's current Chrome help (answer 9658361, Android) calls the menu item "Inst
 | 88 | 8.8折 | 88% |
 | 875 | 8.75折 | 87.5% |
 | 0.5 | 0.5折 | 5% |
-| 10 | 原价, no discount (never 1折) | 100% |
+| 10 | 原价, no discount (never 1折); no further digit is accepted | 100% |
+| 0 (alone) | unfinished: treat as no discount, never as free | 100% |
 
-So 85折 and 8.5折 are the same thing, always displayed as 8.5折. A first digit followed by another is read as the decimal place. Pasted "85折", "8.5折" and "8折5" give 8.5折.
+So 85折 and 8.5折 are the same thing, always displayed as 8.5折. A second digit is read as the first decimal place; `10` is the one exception. Allow at most two decimals (875). `00` alone counts as `0`. Changing unit between 折 and % converts the value, so the discount stays the same (8折 ↔ 减20%). Pasted "85折", "8.5折" and "8折5" give 8.5折.
 
-**Lines.** `8折` … `−¥24.00`. Later discounts: `折上9折`. Fixed amounts stay `减¥10`.
+**Lines.** `8折` … `−¥24.00`. Later discounts: `折上9折`. Fixed amounts stay `减¥10`. These need their own keys (for example `line.zhe` "{value}折", `line.zheExtra` "折上{value}折"): putting a 折 number into `line.off` or `line.extraOff` would print "减8折", which is wrong. The same applies to `share.off`, `share.extra`, `deals.percentOff` and `deals.part`.
 
 **Chips** (shallow to deep): 9.5折 9折 8.8折 8.5折 8折 7.5折 7折 6折 5折 3折.
 
 **Stacking.** 8折 then 折上9折 = 7.2折, never "减30%".
 
-**Savings line.** `省¥35.20，相当于5.6折`. At most two decimals, with 约 when rounded. Nothing off: show no 折 figure.
+**Savings line.** `省¥35.20，相当于5.6折`. At most two decimals, with 约 when rounded. Work it out from the exact amounts before added tax, not from the rounded percent. Nothing off: show no 折 figure. Everything off: 免费, not 0折.
 
 **Find % off** becomes `算几折`; the answer reads `= 6.5折` or `≈ 6.5折`.
 
 **Deals** (percent suffixes become 折 too):
-- 买一送一: existing buy 1, get 1 free. Note "相当于两件5折" only when exactly two are bought.
-- 第二件半价: buy 1, get 1 at half. Note "两件相当于7.5折". A third item is full price.
-- Other "Nth item" deals: 第二件8折.
-- 满300减50: **a new deal kind the engine lacks.** Fields 满 [300] 减 [50]. Separate presets 满300减50 (once) and 每满300减50 (repeats: floor(amount ÷ 300) × 50). When short, hint `再买¥20可减¥50`. Default order: item discounts first, then the threshold on what remains, with swap available; real promotions differ (some test the threshold on the original price), so the shopper must be able to change it.
+- 买一送一: existing buy 1, get 1 free. Two items (or any even number) come to 5折; an odd number does not, so always show the figure worked out from the receipt.
+- 买二送一: buy 2, get 1 free; three items come to about 6.67折.
+- 第二件半价: buy 1, get 1 at 50% off. Two items come to 7.5折 (25% off the pair). A third item is full price (three come to about 8.33折).
+- Other "Nth item" deals: 第二件8折 means buy 1, get 1 at 20% off; two items come to 9折.
 
 ## Digits in prices
 
@@ -110,38 +111,99 @@ Check of `Intl.NumberFormat` defaults (Node on the dev Mac; phones may differ by
 
 - **Maghreb** shoppers expect Western digits.
 - **Egypt** tags and receipts commonly use ١٢٣, though Western digits are widely read. **Gulf** retail tags and card receipts mostly use Western digits, including many in Saudi Arabia. These two points are general knowledge, not checked for this draft; a reviewer should confirm.
-- Recommendation: follow the browser locale, but make sure amounts, chips, keypad digits and typed values all use the same system. The keypad currently prints Western digits, so in ar-SA and ar-EG either localise the key faces or format with `-u-nu-latn`. The latter is simpler and safe across the region.
+- **Decided:** Arabic amounts use Western digits 0–9, matching the keypad. Format Arabic with `-u-nu-latn` for amounts, percentages and typed values.
 - **Hindi** countries: Western digits in prices; Devanagari digits are not expected. Marathi and Nepali default to Devanagari digits, which matters only if those are added.
-- The `100%` typed into `hint.freeAll` is Western in every file; in an Arabic-Indic locale it would not match the formatted amounts.
 
-## One string not yet in these files
+## total.spokenNote
 
-The working copy of `en.json` (another change, not yet in HEAD) adds `total.spokenNote` = "{total}. {note}", placed after `total.spokenSaved`. Suggested values: ja and zh `{total}。{note}`, hi `{total}। {note}`, ar `{total}. {note}`.
+Added after `total.spoken` in all four files. It is in the working `en.json`, not yet in HEAD.
 
 ## Width
 
 Over the limit (`hint.*` over 38; the English is also over): `hint.anyPrice` in ja, hi, ar; `hint.sheetFailed` in ar (by 2). These should wrap to two lines; check at 320 px. Arabic tax labels total exactly 32. Widths are estimates by character count, not measured; Devanagari and Arabic need a look on a real phone.
 
-## For a native speaker, lowest confidence first
+## For a native speaker (after second review)
+
+Deal editor rows are shown one per line with a number at the right, then the next row. Example: buy 2, get 1, 100% off, 3 items.
 
 **Hindi**
-1. `field.buy`, `field.get`, `field.count`, `field.amount` (imperatives as row labels; "buy" and "get" read differently in Hindi word order)
-2. `deals.for`, `deals.set`, `deals.part`, `deals.three`
-3. `total.pay`, `share.pay`, `hint.nearest`
-4. छूट versus डिस्काउंट throughout
-
-**Arabic**
-1. `field.buy`, `field.get`, `field.amount`, `field.percent` (row labels before a bare number)
-2. `deals.for`, `deals.part`, `deal.buyGet`, `deals.quantity`
-3. `total.pay` / `field.pay` (تدفع), `total.spoken*` read aloud
-4. `line.off` and `line.taxIncludes` with the value being edited, in right-to-left layout
+1. `field.buy` "कितने खरीदें", `field.get` "छूट वाले पीस", `field.percent` "उन पर छूट": do the three rows read as one rule?
+2. `field.count` "कितने पीस" with `field.amount` "कुल दाम": means "2 pieces for ₹100".
+3. `total.pay` "आप देंगे" (heads the big total) and `share.pay` "देय रकम".
+4. `find.percent` "कितनी छूट?", `find.price` "असली दाम?": two buttons choosing what to work out.
+5. `find.price`, `hint.tooHigh`: does "असली दाम" mean the price before discount, or could it read as "real cost"?
+6. `deals.for` "{amount} में {count}": "3 for ₹100".
+7. `tax.added` "बिल में जुड़ेगा": button meaning tax is added at the till.
+8. `hint.nearest`: the total typed cannot be reached exactly; this is the closest.
+9. छूट versus डिस्काउंट throughout (`app.name` uses डिस्काउंट).
 
 **Japanese**
-1. `field.get`, `field.percent`, `field.amount`, `deal.buyGet`
-2. `deals.set`, `deals.three`, `share.deal`
-3. `line.taxOn` (対象), `line.tax` / `line.taxIncludes` (外税 / 内税)
+1. `field.buy` "買う点数", `field.get` "割引になる点数", `field.percent` "その分の割引".
+2. `field.count` "点数" with `field.amount` "まとめ価格": "2 items for ¥500".
+3. `deal.buyGet` "買うと割引" versus `deal.setPrice` "セット価格": two buttons.
+4. `deals.three` "3点で2点分の価格", `deals.set` "2点でセット価格": rows in the deal list.
+5. `tax.added` "税抜": button meaning the tag price has no tax and it is added at the till.
+6. `line.tax` "外税", `line.taxIncludes` "内税", `line.taxOn` "対象額": receipt lines.
+7. `province.title` "現在地の州": sheet for choosing a Canadian province.
 
 **Chinese**
-1. `field.percent` (优惠件减), `find.percent`, `deal.buyGet`
-2. `deals.part`, `deals.for`, `line.taxOn`
-3. `line.equals` / `line.about` inside `line.off`: reads "减= 35%", which is awkward until 折 mode or a separate found-percent string exists
+1. `field.buy` "购买件数", `field.get` "优惠件数", `field.percent` "优惠件减": is "优惠件减 100%" clear?
+2. `add.deal` "+ 活动": does it read as "add a promotion"? Alternative 促销.
+3. `deal.buyGet` "买几件享优惠" versus `deal.setPrice` "组合价".
+4. `deals.part` "买{buy}件，另{get}件减{percent}".
+5. `line.taxOn` "按{amount}计": sits under or beside "税 8%".
+6. `line.equals` inside `line.off`: still "减= 35%" until the change below is made.
+
+**Arabic**
+1. `field.buy` "تشتري", `field.get` "تحصل على", `field.percent` "الخصم عليها".
+2. `field.count` "تشتري" with `field.amount` "بسعر".
+3. `deal.buyGet` "اشترِ واحصل": does the bare phrase work as a button?
+4. `deals.quantity` "بلا عرض، أكثر من قطعة فقط".
+5. `total.pay` "تدفع" and `total.spoken` read aloud.
+6. `line.off`, `line.taxIncludes` with a value being edited, in a right-to-left layout.
+
+## Proposal: a found percentage
+
+The working-backwards line puts "= 35%" into `line.off`, giving "减= 35%" in Chinese. Add a key for this case, used in place of `line.off` when the percentage was worked out. Not added to any file yet (it needs `en.json` and code).
+
+| Key | en | zh-Hans | ja | hi | ar |
+|---|---|---|---|---|---|
+| `line.offFound` | {value} off | 折扣{value} | 割引 {value} | छूट {value} | خصم {value} |
+
+Result in Chinese: "折扣= 35%" or "折扣≈ 35%", with the amount taken off at the right. es, pt-BR, fr and de would copy their `line.off`. No "extra" version is needed, since Find % off isn't offered with a deal or a second discount. In 折 mode: `line.zheFound` "折扣{value}折", giving "折扣= 6.5折".
+
+## Later
+
+**满300减50** is out of scope for now. It is a new deal kind the engine lacks. Fields 满 [300] 减 [50]. Separate presets 满300减50 (once) and 每满300减50 (repeats: floor(amount ÷ 300) × 50). When short, hint `再买¥20可减¥50`. Default order: item discounts first, then the threshold on what remains, with swap available; real promotions differ (some test the threshold on the original price), so the shopper must be able to change it.
+
+## Second review
+
+A second pass by another machine reviewer, reading each string back into English before comparing. Still no native check. Arabic number agreement, Hindi gender and number, and ja/zh counters were checked: no errors found. `total.spokenNote` was also added to all four.
+
+| Lang | Key | Old | New | Why |
+|---|---|---|---|---|
+| hi | `line.timesName` | कितने: {count}। बदलें | मात्रा: {count}। बदलें | "कितने" reads as a question and leans plural; मात्रा is neutral for 1 or many |
+| hi | `field.buy` | खरीदें | कितने खरीदें | Bare "खरीदें 2" reads as a command button, not a row label |
+| hi | `field.get` | पाएँ | छूट वाले पीस | "पाएँ 1" suggests a free gift even when the deal is 50% off; now pairs with "उन पर छूट" |
+| hi | `field.count` | खरीदें | कितने पीस | "खरीदें 2 / कुल दाम" read as two actions; this is a quantity |
+| hi | `country.now` | अभी | मौजूदा | "अभी" means "right now", not "current choice" |
+| ja | `line.taxOn` | 対象 {amount} | 対象額 {amount} | "対象" alone does not say it is an amount; receipts use 〜%対象 with the rate, which this line lacks |
+| ja | `hint.nearest` | 近い価格です。支払額は{amount} | 最も近い価格です。支払額は{amount} | "近い価格" is "a nearby price", not the nearest |
+| ja | `hint.anyPrice` | どの価格でもこの額になり、元値は出せません | どの価格でもこの額になり、元の価格は出せません | 元値 versus 元の価格 elsewhere |
+| ja | `hint.sheetFailed` | 開けません。接続を確認して再度タップ | 開けません。接続を確認して再度タップしてください | Instruction was clipped; recovery text uses ください |
+| ja | `field.get` | 特典の点数 | 割引になる点数 | "特典" means a perk or freebie; the deal may be only a percentage off |
+| ja | `field.percent` | 特典分の割引 | その分の割引 | Matches the new field.get |
+| ja | `deal.buyGet` | 買うとおトク | 買うと割引 | "買うとおトク" ("good value if you buy") did not name the deal type; also mixed おトク and お得 |
+| ja | `province.title` | お住まいの州 | 現在地の州 | Wrong meaning: お住まいの州 is where you live; the shopper needs where they are shopping |
+| ja | `share.about` | リンク自体に価格が含まれます。当方には見えませんが、リンクを知っている人は見られます。 | リンク自体に価格が含まれます。運営側には見えませんが、リンクを知っている人は見られます。 | 当方 is business-letter wording |
+| zh-Hans | `line.taxOn` | 计税额 {amount} | 按{amount}计 | Possible wrong meaning: 计税额 can be read as the tax amount; this is the amount taxed |
+| zh-Hans | `line.taxIncludes` | 含税 {value} | 含{value}税 | "含税 8%" next to an amount can read as a tax-inclusive price |
+| zh-Hans | `line.taxIncluded` | 价内含税 | 价格含税 | 价内含税 doubles "included" and is accounting wording |
+| zh-Hans | `add.removeDeal` | 移除活动 | 删除活动 | keys.removeDeal already says 删除; one verb |
+| zh-Hans | `hint.nearest` | 最接近的价格，实付{amount} | 最接近的价格，应付{amount} | Nothing has been paid yet; same term as total.pay |
+| zh-Hans | `tax.included` | 价内含税 | 价格含税 | Same term as line.taxIncluded |
+| zh-Hans | `deal.buyGet` | 买赠/买减 | 买几件享优惠 | "买赠/买减": 买减 is not a phrase and the slash is unnatural |
+| zh-Hans | `deals.three` | 3件只付2件 | 买二送一 | The fixed retail phrase for 3 for 2; "3件只付2件" is a literal rendering |
+| zh-Hans | `share.taxIncluded` | 含税 {value} | 含{value}税 | Same as line.taxIncludes |
+| zh-Hans | `share.pay` | 实付 | 应付 | 实付 means "actually paid", which a calculation cannot claim |
+| ar | `deals.about` | النسب تمثل التوفير الفعلي على كل ما تأخذه. | النسب تمثّل التوفير الفعلي على كل ما تأخذه. | Missing shadda on تمثّل |
