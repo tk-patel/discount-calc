@@ -18,4 +18,5 @@
 .app .search::placeholder { color: var(--ink-soft); opacity: 1; }
 .app .do { display: block; width: 100%; height: 52px; margin-top: 10px; text-align: center; border: 2px solid var(--ink); border-radius: var(--radius); font-weight: 700; }
 .app .do.main { background: var(--ink); color: var(--paper); }
-.slip { margin: 16px 0 8px; padding: 12px 14px; border: 2px dotted var(--dots); white-space: pre; overflow-x: auto; line-height: 1.6; }
+.slip { margin: 16px 0 8px; padding: 12px 14px; border: 2px dotted var(--dots); white-space: nowrap; overflow-x: auto; line-height: 1.6; }
+.slip > div { display: flex; justify-content: space-between; gap: 3ch; }

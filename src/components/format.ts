@@ -44,7 +44,7 @@ export const decimals = (currency: string): number =>
   once(`d ${currency}`, () => currencyDecimals(currency));
 
 /** Keeps an amount with right-to-left letters from reordering the sentence around it. */
-const isolate = (text: string) => (/[\u0590-\u08ff\ufb1d-\ufefc]/.test(text) ? `\u2068${text}\u2069` : text);
+const isolate = (text: string) => (/[\u0590-\u08ff\u200f\ufb1d-\ufefc]/.test(text) ? `\u2068${text}\u2069` : text);
 
 export const money = (value: bigint, currency: string, locale: string, signed = false): string =>
   isolate(formatMoney(value, currency, locale, { signed }));

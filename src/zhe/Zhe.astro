@@ -1,0 +1,9 @@
+---
+// On the zh-Hans calculator page only. Ahead of the calculator's own script, which looks for it.
+---
+
+<script>
+  import { zheAdapter } from './zhe';
+
+  Object.assign(window, { dcZhe: zheAdapter });
+</script>

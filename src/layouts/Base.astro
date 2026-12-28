@@ -3,6 +3,7 @@
 // <slot name="head" /> takes extra head tags; the default slot is the whole body.
 import '../styles/tokens.css';
 import '../styles/fonts.css';
+import { language } from '../i18n/languages';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, THEME_COLOR } from '../site';
 
 interface Props {
@@ -12,12 +13,26 @@ interface Props {
   /** Keep the page out of search results (404, test pages). */
   noindex?: boolean;
   lang?: string;
-  dir?: 'ltr' | 'rtl';
+  /** The site's name as this language writes it (site.ts). */
+  siteName?: string;
+  shortName?: string;
+  manifest?: string;
+  /** This page in every language it is written in: [hreflang, path]. */
+  alternates?: [string, string][];
 }
 
-const { title, description = SITE_DESCRIPTION, noindex = false, lang = 'en', dir = 'ltr' } =
-  Astro.props;
-const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  noindex = false,
+  lang = 'en',
+  siteName = SITE_NAME,
+  shortName = 'Discounts',
+  manifest = '/manifest.webmanifest',
+  alternates = [],
+} = Astro.props;
+const { dir } = language(lang);
+const fullTitle = title ? `${title} · ${siteName}` : siteName;
 // Both are null until a site URL is configured. A made-up domain would be worse than none.
 const canonical = noindex ? null : absoluteUrl(Astro.url.pathname);
 const image = absoluteUrl('/og.png');
@@ -32,18 +47,22 @@ const image = absoluteUrl('/og.png');
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {canonical &&
+      alternates.map(([hreflang, path]) => (
+        <link rel="alternate" hreflang={hreflang} href={absoluteUrl(path)} />
+      ))}
 
     <meta name="theme-color" media="(prefers-color-scheme: light)" content={THEME_COLOR.light} />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content={THEME_COLOR.dark} />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="preload" href="/fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href={manifest} />
     <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Discounts" />
+    <meta name="apple-mobile-web-app-title" content={shortName} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -53,7 +72,7 @@ const image = absoluteUrl('/og.png');
     {image && <meta property="og:image" content={image} />}
     {image && <meta property="og:image:width" content="1200" />}
     {image && <meta property="og:image:height" content="630" />}
-    {image && (
+    {image && lang === 'en' && (
       <meta property="og:image:alt" content="A till receipt: 30% off plus 20% off is 44% off." />
     )}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

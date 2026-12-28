@@ -2,7 +2,8 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import { focusField, refocus, tabThroughStrip } from './focus';
-  import { t } from '../i18n';
+  import { t, useStrings, type Strings } from '../i18n';
+  import type { Zhe } from '../zhe/zhe';
   import { Calculator } from '../state/calculator.svelte';
   import { watchOnline } from '../state/online';
   import Adds from './Adds.svelte';
@@ -18,11 +19,20 @@
 
   interface Props {
     feedback: string | null;
+    /** The page's language (layouts/Strings.astro). */
+    text: Strings;
+    /** 折, on a zh-Hans page. */
+    zhe?: Zhe;
     /** Share-link data, for the calculator embedded in an article. */
     embed?: string;
   }
-  const { feedback, embed }: Props = $props();
-  const calc = new Calculator(untrack(() => embed));
+  const { feedback, text, zhe, embed }: Props = $props();
+  untrack(() => useStrings(text));
+  const calc = new Calculator(
+    untrack(() => embed),
+    untrack(() => text.lang),
+    untrack(() => zhe),
+  );
 
   // Sheets and paste reading are fetched at the first touch or key, so they cost nothing on
   // arrival. The service worker keeps a copy, so they are there offline too.
@@ -110,7 +120,7 @@
 
   function install() {
     if (offer) void offer.prompt();
-    else location.assign('/help/#install');
+    else location.assign(`${t('path.help')}#install`);
     offer = null;
   }
   function dismissHint() {
@@ -157,7 +167,10 @@
     event.preventDefault();
     // The clipboard can only be read now; the reader may still be on its way.
     const text = event.clipboardData?.getData('text') ?? '';
-    void loadSheets().then((module) => calc.paste(text, module));
+    void loadSheets().then((module) => {
+      if (module) module.pasteInto(calc, text);
+      else calc.badPaste = true;
+    });
   }
 
   /** What any copy of the calculator needs once it is in the browser. */
@@ -261,7 +274,9 @@
         <Modes
           label={t('find.name')}
           options={[
-            ...(calc.canFindPercent ? [{ value: 'percent' as const, label: t('find.percent') }] : []),
+            ...(calc.canFindPercent
+              ? [{ value: 'percent' as const, label: t(calc.folded ? 'zhe.find' : 'find.percent') }]
+              : []),
             { value: 'price' as const, label: t('find.price'), disabled: !calc.canFindPrice },
           ]}
           value={calc.find}

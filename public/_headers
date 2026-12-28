@@ -39,6 +39,9 @@
 /manifest.webmanifest
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+/manifests/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 /sw.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

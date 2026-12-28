@@ -1,0 +1,13 @@
+---
+// The page's words, for the calculator on it (i18n/index.ts reads this).
+import { pageStrings } from '../i18n/page-strings';
+
+const { lang } = Astro.props as { lang: string };
+---
+
+<script
+  type="application/json"
+  id="strings"
+  is:inline
+  set:html={JSON.stringify(pageStrings(lang)).replaceAll('<', '\\u003c')}
+/>

@@ -299,3 +299,103 @@ test('hostile links are harmless', async ({ page, host }) => {
   }
   expect(found).toEqual([]);
 });
+
+// ---------------------------------------------------------------- languages
+
+const controlled = (page: Page) =>
+  expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+/** The other languages' pages the worker holds. */
+const kept = (page: Page) =>
+  page.evaluate(async () => {
+    const found: string[] = [];
+    for (const name of await caches.keys()) {
+      for (const request of await (await caches.open(name)).keys()) {
+        const { pathname } = new URL(request.url);
+        if (/^\/(es|pt-br|fr|de|hi|ja|zh-hans|ar)\/$/.test(pathname)) found.push(pathname);
+      }
+    }
+    return found.sort();
+  });
+
+const ready = (page: Page) => expect(page.locator('.app[data-ready]')).toBeVisible();
+
+async function choose(page: Page, row: string, code: string) {
+  await page.locator('.bar button').last().tap();
+  await page.getByRole('dialog').getByRole('button', { name: row }).tap();
+  await page.getByRole('dialog').locator(`.row:has([lang="${code}"])`).tap();
+}
+
+for (const code of ['es', 'pt-BR', 'fr', 'de', 'hi', 'ja', 'zh-Hans', 'ar']) {
+  test(`one visit in ${code} is enough to work offline`, async ({ page, host }) => {
+    const found = problems(page);
+    const path = `/${code.toLowerCase()}/`;
+    await page.goto(host.url + path);
+    await controlled(page);
+    await expect.poll(() => kept(page)).toEqual([path]);
+    await host.stop();
+    for (const other of [path, ...PAGES.slice(1)]) {
+      expect((await page.goto(host.url + other))?.status(), other).toBe(200);
+    }
+    await page.goto(`${host.url}${path}#v=1&c=USD&p=80&d=30p`);
+    await ready(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    // The sheets came with it.
+    await page.locator('.bar button').last().tap();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(found).toEqual([]);
+  });
+}
+
+test('a language switched to online works offline too, and no other is fetched', async ({ page, host }) => {
+  await page.goto(host.url);
+  await controlled(page);
+  expect(await kept(page)).toEqual([]);
+  await ready(page);
+  await choose(page, 'Language', 'ja');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect.poll(() => kept(page)).toEqual(['/ja/']);
+  await host.stop();
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+});
+
+test('offline, a language never opened leads to English and says why', async ({ page, host }) => {
+  await page.goto(host.url);
+  await controlled(page);
+  await ready(page);
+  await page.locator('.bar button').last().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Language' }).tap();
+  await expect(page.getByRole('dialog').locator('[lang="de"]')).toBeVisible();
+  await host.stop();
+  await page.getByRole('dialog').locator('.row:has([lang="de"])').tap();
+  await expect(page.getByRole('dialog').getByRole('status')).not.toBeEmpty();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await page.goto(`${host.url}/de/`);
+  await ready(page);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('a new version brings the languages in use with it', async ({ context, host }, testInfo) => {
+  const first = build('a', testInfo.outputPath('a'));
+  const second = build('b', testInfo.outputPath('b'));
+  host.root = first;
+  const page = await context.newPage();
+  await page.goto(`${host.url}/fr/`);
+  await controlled(page);
+  await expect.poll(() => kept(page)).toEqual(['/fr/']);
+
+  host.root = second;
+  expect(await update(page)).toMatchObject({ waiting: true });
+  await page.close();
+  const next = await context.newPage();
+  await next.goto(`${host.url}/fr/`);
+  await expect.poll(() => cacheNames(next)).toHaveLength(1);
+  expect(await kept(next)).toEqual(['/fr/']);
+  await host.stop();
+  await next.reload();
+  await ready(next);
+});

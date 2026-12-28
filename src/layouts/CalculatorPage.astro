@@ -1,0 +1,76 @@
+---
+// The calculator, in one language: "/" is English, the others are at their own addresses.
+import { createHash } from 'node:crypto';
+import Calculator from '../components/Calculator.svelte';
+import { packPlaces } from '../components/place-data';
+import { LANGUAGES, language } from '../i18n/languages';
+import { pageStrings } from '../i18n/page-strings';
+import { redirectScript } from '../i18n/redirect';
+import { TABLES } from '../i18n/tables';
+import { alternates, FEEDBACK_EMAIL, localName, SITE_NAME } from '../site';
+import Zhe from '../zhe/Zhe.astro';
+import { zheAdapter } from '../zhe/zhe';
+import '../components/styles/app.css';
+import '../components/styles/bar.css';
+import '../components/styles/receipt.css';
+import '../components/styles/total.css';
+import '../components/styles/controls.css';
+import '../components/styles/sheet.css';
+import '../components/styles/sizes.css';
+import '../styles/base.css';
+import Base from './Base.astro';
+import Strings from './Strings.astro';
+
+const { lang } = Astro.props as { lang: string };
+const { code } = language(lang);
+const table = TABLES[code]!;
+const english = code === 'en';
+const text = pageStrings(code);
+const folded = code === 'zh-Hans';
+const codes = LANGUAGES.map((entry) => entry.code);
+
+const hashed = (script: string) => {
+  Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(script).digest('base64')}`);
+  return script;
+};
+// Runs before the first paint. With a link or a receipt from the past hour to restore, the empty
+// paper is held back, so it doesn't appear and then jump. If the app never arrives, it shows.
+const restoring = hashed(
+  `try{var d=document.documentElement.dataset;if(/^#v=/.test(location.hash)||Date.now()-JSON.parse(localStorage.getItem('dc.calc.v1')).time<36e5){d.restoring='';setTimeout(function(){delete d.restoring},5e3)}}catch(e){}`,
+);
+const redirect = english ? hashed(`(function(){${redirectScript(codes)}})()`) : null;
+---
+
+<Base
+  lang={code}
+  siteName={english ? SITE_NAME : localName(table['app.name']!)}
+  description={table['app.description']}
+  shortName={table['app.shortName']}
+  manifest={english ? undefined : `/manifests/${code.toLowerCase()}.webmanifest`}
+  alternates={alternates(codes)}
+>
+  {redirect && <script is:inline slot="head" set:html={redirect} />}
+  <Strings lang={code} />
+  <script type="application/json" id="places" is:inline set:html={packPlaces()} />
+  {folded && <Zhe />}
+  <!-- Drawn here at build time and hydrated by the script below: the one island, without the
+       weight of Astro's island loader. -->
+  <script is:inline set:html={restoring} />
+  <div id="calculator" data-feedback={FEEDBACK_EMAIL}>
+    <Calculator feedback={FEEDBACK_EMAIL} {text} zhe={folded ? zheAdapter(text) : undefined} />
+  </div>
+  <script>
+    import { hydrate } from 'svelte';
+    import Calculator from '../components/Calculator.svelte';
+    import { pageStrings } from '../i18n';
+    import type { zheAdapter } from '../zhe/zhe';
+
+    // Hidden: on the way to another language, so nothing here is worth starting.
+    if (!document.documentElement.hidden) {
+      const target = document.getElementById('calculator')!;
+      const text = pageStrings();
+      const zhe = (window as { dcZhe?: typeof zheAdapter }).dcZhe?.(text);
+      hydrate(Calculator, { target, props: { feedback: target.dataset.feedback ?? null, text, zhe } });
+    }
+  </script>
+</Base>

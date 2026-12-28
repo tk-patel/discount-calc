@@ -1,11 +1,11 @@
 <!-- "You pay" and the line under it: savings, a hint, a plain explanation or Undo. -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { formatPercent } from '../engine';
   import { t } from '../i18n';
   import type { Calculator } from '../state/calculator.svelte';
   import Field from './Field.svelte';
   import { money, typedMoney } from './format';
+  import { savedShare } from './text';
 
   const { calc }: { calc: Calculator } = $props();
 
@@ -23,7 +23,12 @@
   const each = $derived(
     calc.quantity > 1 ? t('total.each', { amount: cash(calc.result.perItem) }) : '',
   );
-  const percent = $derived(formatPercent(calc.result.truePercent.rounded, calc.locale));
+  const percent = $derived(savedShare(calc, calc.result));
+  /** Roughly how many columns it takes: direction marks none, Japanese and Chinese ones two. */
+  const seen = (value: string) =>
+    value.replace(/\p{Cf}/gu, '').replace(/[\u3000-\u9fff\uff00-\uffe6]/g, '..').length;
+  // Other scripts draw wider than Latin, so their two amounts part sooner.
+  const room = t('lang') === 'en' ? 30 : 24;
 
   type Under = { save: string } | { note: string; strong?: boolean } | { cleared: true } | null;
   const under = $derived.by((): Under => {
@@ -93,11 +98,11 @@
 </script>
 
 <!-- With very many very dear items the two amounts take a line each. -->
-<div class={['total', { each, long: each.length + text.length > 30 }]}>
+<div class={['total', { each, long: seen(each) + seen(text) > room }]}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="pay" onclick={tap}>
     <span>{t('total.pay')}{#if each}<small>{each}</small>{/if}</span>
-    <b class={look} style:--n={text.length} bind:this={big}
+    <b class={look} style:--n={seen(text)} bind:this={big}
       ><Field {calc} id="pay" {text} label={t('field.pay')} /></b
     >
   </div>

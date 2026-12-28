@@ -2,12 +2,14 @@
   import { t } from '../i18n';
   import type { Calculator } from '../state/calculator.svelte';
   import { encodeShare } from '../state/share';
-  import { receiptText } from './receipt-text';
+  import { receiptRows, receiptText } from './receipt-text';
   import Sheet from './Sheet.svelte';
 
   const { calc, onclose }: { calc: Calculator; onclose: () => void } = $props();
 
-  const slip = $derived(receiptText(calc.input, calc.result, calc.currency, calc.locale));
+  // Drawn as rows, so the amounts line up in any language's font; copied as padded text.
+  const preview = $derived(receiptRows(calc));
+  const slip = $derived(receiptText(calc));
   const link = () =>
     `${location.origin}/${encodeShare({
       country: calc.country,
@@ -48,7 +50,12 @@
 </script>
 
 <Sheet title={t('share.title')} {onclose}>
-  <div class="slip" dir="ltr">{slip}</div>
+  <div class="slip">
+    {#each preview.rows as [label, amount], i (i)}
+      <div><span>{label}</span> <span>{amount}</span></div>
+    {/each}
+    {#if preview.saving}<div>{preview.saving}</div>{/if}
+  </div>
   {#if canSend}<button type="button" class="do main" onclick={send}>{t('share.send')}</button>{/if}
   <button type="button" class={['do', { main: !canSend }]} onclick={() => copy(link(), t('share.copiedLink'))}>{t('share.copyLink')}</button>
   <button type="button" class="do" onclick={() => copy(slip, t('share.copiedText'))}>{t('share.copyText')}</button>

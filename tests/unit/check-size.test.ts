@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { measure } from '../../scripts/check-size.mjs';
+import { blockBytes, measure, pages } from '../../scripts/check-size.mjs';
 
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true })));
@@ -89,5 +89,22 @@ describe('size check', () => {
     expect(() =>
       measure(dist({ 'index.html': '<script src="https://example.com/x.js"></script>' })),
     ).toThrow('Third-party');
+  });
+});
+
+describe('per language', () => {
+  it('measures every language’s own first load', () => {
+    expect(pages().map((entry: { page: string }) => entry.page)).toEqual(
+      ['', 'es/', 'pt-br/', 'fr/', 'de/', 'hi/', 'ja/', 'zh-hans/', 'ar/'].map((dir) => `/${dir}index.html`),
+    );
+    const files = dist({ 'fr/index.html': '<script src="a.js"></script>', 'fr/a.js': '1' });
+    const result = measure(files, '/fr/index.html');
+    expect(result.rows.map((row: { path: string }) => row.path)).toContain('/fr/a.js');
+  });
+
+  it('weighs a data block', () => {
+    const html = '<script type="application/json" id="strings">{"a":"é"}</script>';
+    expect(blockBytes(html, 'strings')).toBe(10);
+    expect(blockBytes(html, 'places')).toBe(0);
   });
 });

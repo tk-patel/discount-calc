@@ -1,0 +1,12 @@
+---
+import { LANGUAGES } from '../../i18n/languages';
+import CalculatorPage from '../../layouts/CalculatorPage.astro';
+
+export const getStaticPaths = () =>
+  LANGUAGES.filter((entry) => entry.code !== 'en').map((entry) => ({
+    params: { lang: entry.code.toLowerCase() },
+    props: { code: entry.code },
+  }));
+---
+
+<CalculatorPage lang={Astro.props.code} />

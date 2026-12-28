@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
-import { splitStrings } from './scripts/split-strings.mjs';
 
 export default defineConfig({
   output: 'static',
@@ -15,7 +14,6 @@ export default defineConfig({
   // so in the console. A plugin, because Astro drops `vite.build.modulePreload` for the client.
   vite: {
     plugins: [
-      splitStrings(),
       {
         // Vite wraps every dynamic import in a helper that preloads the chunk's own imports and
         // styles. Ours have no styles and import only what the page has, so the helper is 1 KB and
@@ -42,6 +40,20 @@ export default defineConfig({
           if (environment !== 'client') return;
           return {
             build: {
+              rolldownOptions: {
+                output: {
+                  codeSplitting: {
+                    groups: [
+                      {
+                        name: 'app',
+                        // The runtime and the calculator are always fetched together, and gzip
+                        // does better on them as one file.
+                        test: /node_modules[\\/]svelte[\\/]|src[\\/]components[\\/](Calculator|Receipt|Total|Keypad|Chips|Modes|Adds|TopBar|Field|InstallHint)\.svelte|src[\\/](state|engine[\\/](calculate|money|reverse|typing|rates|locate|index)|i18n[\\/]index|components[\\/](places|press|focus|format|text)\.)/,
+                      },
+                    ],
+                  },
+                },
+              },
               modulePreload: {
                 // Every page's own scripts have these two. The calculator page, which is the only
                 // one to ask for the sheets, has the Svelte runtime as well.

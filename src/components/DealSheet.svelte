@@ -8,10 +8,13 @@
   const { calc, onclose }: { calc: Calculator; onclose: () => void } = $props();
 
   /** The engine's own true percentage for buying one full group. */
-  function saving(buy: number, get: number, percent: bigint) {
-    const deal: Deal = { kind: 'buyGet', buy, get, percent };
+  function saving(buy: number, get: number, off: bigint) {
+    const deal: Deal = { kind: 'buyGet', buy, get, percent: off };
     const sample = calculate({ price: 100_000n, quantity: buy + get, deal, discounts: [], tax: { mode: 'off', rate: 0n } });
-    return t('deals.percentOff', { percent: formatPercent(sample.truePercent.rounded, calc.locale) });
+    const percent = calc.zhe
+      ? calc.zhe.saving(sample.subtotal, sample.saved)
+      : formatPercent(sample.truePercent.rounded, calc.locale);
+    return t('deals.percentOff', { percent });
   }
   const choose = (preset: Preset) => () => calc.choose(preset);
 </script>

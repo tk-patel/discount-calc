@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatRate, typedValue } from '../engine';
-  import { t } from '../i18n';
+  import { t, type Key } from '../i18n';
   import type { Calculator } from '../state/calculator.svelte';
   import { provinces } from './places';
   import Sheet from './Sheet.svelte';
@@ -8,10 +8,13 @@
 
   const { calc, onclose }: { calc: Calculator; onclose: () => void } = $props();
   const rate = (text: string) => formatRate(typedValue(text, 3), calc.locale);
+  const named = provinces()
+    .map((province) => ({ ...province, name: t(`province.${province.code}` as Key) }))
+    .sort((a, b) => a.name.localeCompare(b.name, calc.locale));
 </script>
 
 <Sheet title={t('province.title')} {onclose}>
-  {#each provinces() as province (province.code)}
+  {#each named as province (province.code)}
     <SheetRow
       label={province.name}
       value={rate(province.rate)}

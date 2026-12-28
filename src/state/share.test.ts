@@ -130,7 +130,7 @@ describe('decodeShare', () => {
   });
 
   it('decodes every link on the guide pages', () => {
-    const pages = new URL('../pages/', import.meta.url);
+    const pages = new URL('../layouts/pages/', import.meta.url);
     const links = readdirSync(pages)
       .filter((file) => file.endsWith('.astro'))
       .flatMap((file) => readFileSync(new URL(file, pages), 'utf8').match(/v=1&[^'"`\s)]*/g) ?? []);

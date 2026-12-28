@@ -1,5 +1,5 @@
 // @ts-check
-// First-visit weight of dist/index.html against the budgets in PLAN.md section 8 (1 KB = 1024 bytes).
+// First-visit weight of every language's calculator page against the budgets in PLAN.md section 8 (1 KB = 1024 bytes).
 // Everything is counted gzipped, except the HTML itself, which is sent as it is.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,6 +11,7 @@ export const TOTAL_LIMIT = 100 * 1024;
 export const JS_LIMIT = 40 * 1024;
 
 const ORIGIN = 'http://dist.invalid';
+const LANGUAGES = new URL('../src/i18n/languages.json', import.meta.url);
 const TAG = /<(link|script|style|astro-island)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const ATTR = /([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
 
@@ -37,14 +38,30 @@ function staticImports(code) {
   );
 }
 
-/** @param {string} distDir */
-export function measure(distDir) {
-  const html = readFileSync(join(distDir, 'index.html'), 'utf8');
+/** The first load of every language: "/" and each /xx/ page, against the same budgets. */
+export function pages() {
+  const languages = JSON.parse(readFileSync(LANGUAGES, 'utf8'));
+  return languages.map((/** @type {{ code: string }} */ { code }) => ({
+    code,
+    page: code === 'en' ? '/index.html' : `/${code.toLowerCase()}/index.html`,
+  }));
+}
+
+/** What a block of data in the page weighs: it is in the HTML, so it is already in the total.
+ * @param {string} html @param {string} id */
+export function blockBytes(html, id) {
+  const block = new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`);
+  return Buffer.byteLength(block.exec(html)?.[1] ?? '');
+}
+
+/** @param {string} distDir @param {string} [page] */
+export function measure(distDir, page = '/index.html') {
+  const html = readFileSync(join(distDir, page), 'utf8');
   /** @type {Map<string, { type: 'html' | 'css' | 'js' | 'font', bytes: number }>} */
   const files = new Map();
   // HTML goes out uncompressed: no-transform in public/_headers, which keeps the host from
   // writing scripts into it, stops compression too.
-  files.set('/index.html', { type: 'html', bytes: Buffer.byteLength(html) });
+  files.set(page, { type: 'html', bytes: Buffer.byteLength(html) });
 
   /**
    * @param {string} ref
@@ -85,16 +102,16 @@ export function measure(distDir) {
     }
   }
 
-  const page = html.replace(/<!--[\s\S]*?-->/g, '');
+  const bare = html.replace(/<!--[\s\S]*?-->/g, '');
   let inlineJs = '';
-  const markup = page.replace(
+  const markup = bare.replace(
     /<(script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/\1>/gi,
     (_, tag, attrs, body) => {
       const type = attributes(attrs).type ?? '';
-      if (tag.toLowerCase() === 'style') followCss(body, '/index.html');
+      if (tag.toLowerCase() === 'style') followCss(body, page);
       else if (/^$|^module$|javascript/.test(type) && body) {
         inlineJs += body;
-        followJs(body, '/index.html');
+        followJs(body, page);
       }
       return `<${tag}${attrs}></${tag}>`;
     },
@@ -103,27 +120,27 @@ export function measure(distDir) {
   for (const [, tag = '', source = ''] of markup.matchAll(TAG)) {
     const attrs = attributes(source);
     const name = tag.toLowerCase();
-    if (name === 'script' && attrs.src) add(attrs.src, '/index.html', 'js');
+    if (name === 'script' && attrs.src) add(attrs.src, page, 'js');
     if (name === 'astro-island') {
       for (const key of ['component-url', 'renderer-url', 'before-hydration-url']) {
-        if (attrs[key]) add(attrs[key], '/index.html', 'js');
+        if (attrs[key]) add(attrs[key], page, 'js');
       }
     }
     if (name === 'link' && attrs.href) {
       const rel = (attrs.rel ?? '').toLowerCase().split(/\s+/);
-      if (rel.includes('stylesheet')) add(attrs.href, '/index.html', 'css');
-      if (rel.includes('modulepreload')) add(attrs.href, '/index.html', 'js');
+      if (rel.includes('stylesheet')) add(attrs.href, page, 'css');
+      if (rel.includes('modulepreload')) add(attrs.href, page, 'js');
       if (rel.includes('preload')) {
-        if (attrs.as === 'font') add(attrs.href, '/index.html', 'font');
-        if (attrs.as === 'style') add(attrs.href, '/index.html', 'css');
-        if (attrs.as === 'script') add(attrs.href, '/index.html', 'js');
+        if (attrs.as === 'font') add(attrs.href, page, 'font');
+        if (attrs.as === 'style') add(attrs.href, page, 'css');
+        if (attrs.as === 'script') add(attrs.href, page, 'js');
       }
     }
   }
 
   // The page registers the service worker once it is idle. What the worker then keeps for offline
   // use is not counted, the worker itself is.
-  if (existsSync(join(distDir, 'sw.js'))) add('/sw.js', '/index.html', 'js');
+  if (existsSync(join(distDir, 'sw.js'))) add('/sw.js', page, 'js');
 
   const rows = [...files].map(([path, file]) => ({ path, ...file }));
   const total = rows.reduce((sum, row) => sum + row.bytes, 0);
@@ -134,19 +151,29 @@ export function measure(distDir) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = measure(resolve(process.argv[2] ?? 'dist'));
+  const dist = resolve(process.argv[2] ?? 'dist');
   const kb = (/** @type {number} */ bytes) => `${(bytes / 1024).toFixed(2)} KB`;
   const line = (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ c) =>
     console.log(`${a.padEnd(60)} ${b.padEnd(6)} ${c.padStart(10)}`);
-  line('First load of index.html (gzip; HTML as sent, uncompressed)', 'type', 'size');
-  for (const row of result.rows) line(row.path, row.type, kb(row.bytes));
-  if (result.inlineJsBytes) line('inline scripts (already in index.html)', 'js', kb(result.inlineJsBytes));
-  console.log('');
-  for (const [label, bytes, limit] of /** @type {const} */ ([
-    ['Total', result.total, TOTAL_LIMIT],
-    ['JavaScript', result.js, JS_LIMIT],
-  ])) {
-    console.log(`${label.padEnd(12)} ${kb(bytes)} of ${kb(limit)}  ${bytes <= limit ? 'OK' : 'OVER BUDGET'}`);
+  const all = pages().map((/** @type {{ code: string, page: string }} */ entry) => ({
+    ...entry,
+    ...measure(dist, entry.page),
+  }));
+  for (const result of all) {
+    line(`First load of ${result.page} (gzip; HTML as sent, uncompressed)`, 'type', 'size');
+    for (const row of result.rows) line(row.path, row.type, kb(row.bytes));
+    if (result.inlineJsBytes) line('inline scripts (already in the HTML)', 'js', kb(result.inlineJsBytes));
+    console.log('');
   }
-  if (!result.ok) process.exitCode = 1;
+  console.log('Per language. The data blocks are inside the HTML, so they are inside the total.');
+  const cells = (/** @type {string[]} */ row) =>
+    row.map((cell, i) => (i ? cell.padStart(11) : cell.padEnd(10))).join(' ');
+  console.log(cells(['language', 'JavaScript', 'total', 'strings', 'places']));
+  for (const { code, page, js, total, ok } of all) {
+    const html = readFileSync(join(dist, page), 'utf8');
+    const row = [code, kb(js), kb(total), kb(blockBytes(html, 'strings')), kb(blockBytes(html, 'places'))];
+    console.log(`${cells(row)}  ${ok ? 'OK' : 'OVER BUDGET'}`);
+  }
+  console.log(cells(['limits', kb(JS_LIMIT), kb(TOTAL_LIMIT)]));
+  if (!all.every((/** @type {{ ok: boolean }} */ result) => result.ok)) process.exitCode = 1;
 }

@@ -14,11 +14,11 @@ import '../components/styles/embed.css';
 interface Props {
   /** Share-link data in the PLAN.md section 7 format, without the leading "#". */
   hash: string;
-  label?: string;
+  label: string;
   embed?: boolean;
 }
 
-const { hash, label = 'Open this in the calculator', embed = false } = Astro.props;
+const { hash, label, embed = false } = Astro.props;
 ---
 
 <div

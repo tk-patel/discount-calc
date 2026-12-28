@@ -9,3 +9,30 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Scripts Martian Mono lacks. It stays first, so digits and columns are the same in every language;
+   the rest names a face for the script ahead of the monospaced fallbacks, which would draw Arabic
+   and Devanagari letter by letter. By lang, so Japanese and Chinese each get their own Han forms. */
+:lang(hi) {
+  --script: "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI";
+}
+:lang(ja) {
+  --script: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic",
+    Meiryo;
+}
+:lang(zh) {
+  --script: "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei";
+}
+:lang(ar) {
+  --script: "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI";
+}
+html:root:is(:lang(hi), :lang(ja), :lang(zh), :lang(ar)) {
+  --font: "Martian Mono", "Money Signs", var(--script), ui-monospace, monospace;
+}
+/* A language's name on another language's page, in the language list. */
+html [lang]:lang(hi),
+html [lang]:lang(ja),
+html [lang]:lang(zh),
+html [lang]:lang(ar) {
+  font-family: "Martian Mono", var(--script), sans-serif;
+}

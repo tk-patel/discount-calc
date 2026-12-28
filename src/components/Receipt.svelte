@@ -34,6 +34,14 @@
   );
   const many = $derived(calc.quantity > 1 || calc.hasDeal);
 
+  /** The 折 form of a worked-out percentage, where the receipt speaks in 折. */
+  const foundZhe = $derived(
+    calc.folded && calc.found?.kind === 'percent' ? calc.zhe!.raw(calc.found.percent) : null,
+  );
+  /** "8折", "折上8折"; 原价 is the whole line. */
+  const zheWords = (raw: string, extra: boolean): [string, string] =>
+    raw === '10' ? ['', ''] : around(extra ? 'line.zheExtra' : 'line.zhe');
+
   const swap = $derived.by(() => {
     const i = calc.discounts.findIndex((d) => `d${d.id}` === calc.active);
     const j = i < 0 ? null : calc.result.lines[i]?.swapWith;
@@ -174,13 +182,16 @@
 
     {#if calc.deal}
       <button type="button" class="row" onclick={() => calc.editDeal()} {@attach grow}>
-        <span><span>{dealName(calc.deal, calc.currency, calc.locale)}</span></span><i aria-hidden="true"></i>
+        <span><span>{dealName(calc.deal, calc.currency, calc.locale, calc.zhe?.label)}</span></span><i aria-hidden="true"></i>
         <span>{cash(-calc.result.dealSaving, true)}</span>
       </button>
     {/if}
 
     {#if calc.found?.kind === 'percent'}
-      {const words = $derived(around(calc.hasDeal ? 'line.extraOff' : 'line.off'))}
+      {const words = $derived(
+        foundZhe === null ? around('line.offFound') : foundZhe === '10' ? ['', ''] : around('line.zheFound'),
+      )}
+      {const value = $derived(foundZhe === null ? rate(calc.found.percent) : calc.zhe!.show(foundZhe))}
       <div class="row" onclick={() => calc.take('discount')} {@attach grow}>
         <span class="with-value"
           ><span
@@ -188,7 +199,7 @@
               ><Field
                 {calc}
                 id={calc.discounts[0] ? `d${calc.discounts[0].id}` : 'd0'}
-                text={t(calc.found.exact ? 'line.equals' : 'line.about', { value: rate(calc.found.percent) })}
+                text={t(calc.found.exact ? 'line.equals' : 'line.about', { value })}
                 label={t('field.discountPercent', { number: 1 })}
                 ontake={() => calc.take('discount')}
               /></span
@@ -207,7 +218,10 @@
         {const id = $derived(`d${line.id}` as const)}
         {const value = $derived(calc.discountValues[i]!.value)}
         {const percent = $derived(line.unit === 'percent')}
-        {const words = $derived(around(i > 0 || calc.hasDeal ? 'line.extraOff' : 'line.off'))}
+        {const zhe = $derived(line.unit === 'zhe')}
+        {const words = $derived(
+          zhe ? zheWords(line.raw, i > 0 || calc.hasDeal) : around(i > 0 || calc.hasDeal ? 'line.extraOff' : 'line.off'),
+        )}
         <div class="row" data-active={calc.active === id || null} onclick={(e) => tap(e, id)} {@attach grow}>
           <span class="with-value"
             ><span
@@ -215,8 +229,8 @@
                 ><Field
                   {calc}
                   {id}
-                  text={percent ? percentText(id, value) : amountText(id, value)}
-                  label={t(percent ? 'field.discountPercent' : 'field.discountAmount', { number: i + 1 })}
+                  text={zhe ? (line.raw && calc.zhe!.show(line.raw)) : percent ? percentText(id, value) : amountText(id, value)}
+                  label={t(zhe ? 'zhe.field' : percent ? 'field.discountPercent' : 'field.discountAmount', { number: i + 1 })}
                 /></span
               >{percent && typing(id) ? sign.post : ''}{words[1]}</span
             ></span

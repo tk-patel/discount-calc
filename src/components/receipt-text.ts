@@ -1,10 +1,13 @@
 // The receipt as plain text, for sharing and copying.
-import { formatRate, type CalcInput, type Result } from '../engine';
-import { formatPercent } from '../engine';
+import { formatRate } from '../engine';
+import type { Calculator } from '../state/calculator.svelte';
+import { savedShare } from './text';
 import { t } from '../i18n';
 import { money } from './format';
 
-export function receiptText(input: CalcInput, result: Result, currency: string, locale: string): string {
+/** The slip's rows, and the savings line under them. */
+export function receiptRows(calc: Calculator): { rows: [string, string][]; saving: string } {
+  const { input, result, currency, locale } = calc;
   const cash = (value: bigint, signed = false) => money(value, currency, locale, signed);
   const many = input.quantity > 1 || input.deal !== null;
   const rows: [string, string][] = [
@@ -15,9 +18,15 @@ export function receiptText(input: CalcInput, result: Result, currency: string, 
   if (input.deal) rows.push([t('share.deal'), cash(-result.dealSaving, true)]);
   input.discounts.forEach((discount, i) => {
     if (!discount.value) return;
-    const value = discount.kind === 'percent' ? formatRate(discount.value, locale) : cash(discount.value);
     const extra = i > 0 || input.deal !== null;
-    rows.push([t(extra ? 'share.extra' : 'share.off', { value }), cash(-result.lines[i]!.saving, true)]);
+    const zhe = calc.folded && discount.kind === 'percent' ? calc.zhe!.raw(discount.value) : null;
+    const label =
+      zhe && zhe !== '10'
+        ? t(extra ? 'line.zheExtra' : 'line.zhe', { value: calc.zhe!.show(zhe) })
+        : t(extra ? 'share.extra' : 'share.off', {
+            value: discount.kind === 'percent' ? formatRate(discount.value, locale) : cash(discount.value),
+          });
+    rows.push([label, cash(-result.lines[i]!.saving, true)]);
   });
   if (input.tax.mode !== 'off' && input.tax.rate) {
     const value = formatRate(input.tax.rate, locale);
@@ -29,12 +38,25 @@ export function receiptText(input: CalcInput, result: Result, currency: string, 
   }
   rows.push([t('share.pay'), cash(result.pay)]);
 
-  const left = Math.max(...rows.map(([label]) => label.length));
-  const right = Math.max(...rows.map(([, amount]) => amount.length));
-  const lines = rows.map(([label, amount]) => `${label.padEnd(left + 3)}${amount.padStart(right)}`);
-  if (result.saved > 0n) {
-    const percent = formatPercent(result.truePercent.rounded, locale);
-    lines.push(t('hint.save', { amount: cash(result.saved), percent }));
-  }
+  const saving =
+    result.saved > 0n
+      ? t('hint.save', { amount: cash(result.saved), percent: savedShare(calc, result) })
+      : '';
+  return { rows, saving };
+}
+
+/** Columns in a monospaced font: Chinese and Japanese take two, marks and controls none. */
+const width = (text: string) =>
+  text.replace(/[\p{Mn}\p{Cf}]/gu, '').replace(/[\u2e80-\u9fff\uff00-\uff60]/g, '  ').length;
+const pad = (text: string, to: number) => ' '.repeat(Math.max(0, to - width(text)));
+
+export function receiptText(calc: Calculator): string {
+  const { rows, saving } = receiptRows(calc);
+  const left = Math.max(...rows.map(([label]) => width(label)));
+  const right = Math.max(...rows.map(([, amount]) => width(amount)));
+  const lines = rows.map(
+    ([label, amount]) => `${label}${pad(label, left + 3)}${pad(amount, right)}${amount}`,
+  );
+  if (saving) lines.push(saving);
   return lines.join('\n');
 }

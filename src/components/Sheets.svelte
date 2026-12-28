@@ -1,16 +1,13 @@
 <!-- Every sheet, and what reads pasted text, in one file fetched on demand. -->
 <script module lang="ts">
-  import strings from 'virtual:sheet-strings';
-  import { addStrings } from '../i18n';
-
-  addStrings(strings);
-  export { parseAmount, parsePercent } from '../engine/parse';
+  export { pasteInto } from './paste';
 </script>
 
 <script lang="ts">
   import type { Calculator } from '../state/calculator.svelte';
   import CountrySheet from './CountrySheet.svelte';
   import DealSheet from './DealSheet.svelte';
+  import LanguageSheet from './LanguageSheet.svelte';
   import MenuSheet from './MenuSheet.svelte';
   import ProvinceSheet from './ProvinceSheet.svelte';
   import ShareSheet from './ShareSheet.svelte';
@@ -33,6 +30,8 @@
   <DealSheet {calc} {onclose} />
 {:else if calc.sheet === 'menu'}
   <MenuSheet {calc} {onclose} {install} {feedback} />
+{:else if calc.sheet === 'language'}
+  <LanguageSheet {calc} {onclose} />
 {:else if calc.sheet === 'share'}
   <ShareSheet {calc} {onclose} />
 {/if}

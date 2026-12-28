@@ -1,14 +1,11 @@
 ---
 // A worked example drawn as a short receipt. Amounts are fixed text, checked by
 // tests/e2e/pages.spec.ts against the vectors in PLAN.md section 5.
-interface Props {
-  caption: string;
-  lines: [label: string, amount: string][];
-  total: string;
-  saving?: string;
-}
+import type { Receipt } from '../content/types';
 
-const { caption, lines, total, saving } = Astro.props;
+type Props = Receipt & { pay: string };
+
+const { caption, lines, total, saving, pay } = Astro.props;
 ---
 
 <figure class="example">
@@ -23,7 +20,7 @@ const { caption, lines, total, saving } = Astro.props;
       ))
     }
     <div class="example-total">
-      <dt>You pay</dt>
+      <dt>{pay}</dt>
       <dd>{total}</dd>
     </div>
   </dl>

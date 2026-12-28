@@ -1,0 +1,26 @@
+---
+import { words } from '../../content/pages';
+import { rich } from '../../content/rich';
+import type { Common, Receipt } from '../../content/types';
+import CalculatorSlot from '../CalculatorSlot.astro';
+import Example from '../Example.astro';
+import Page from '../Page.astro';
+
+const { lang } = Astro.props as { lang: string };
+const w = words<typeof import('../../content/stacked-discounts/en.json')>('stacked-discounts', lang);
+const common = words<Common>('common', lang);
+---
+
+<Page page="stacked-discounts" lang={lang} calculator>
+  <p set:html={rich(w.intro)} />
+
+  <h2>{w.whyTitle}</h2>
+  <p set:html={rich(w.whyText)} />
+
+  <h2>{w.exampleTitle}</h2>
+  <Example {...(w.example as Receipt)} pay={common.youPay} />
+  <CalculatorSlot hash="v=1&c=USD&p=80&d=30p,20p&t=8.25a" label={common.openInCalculator} embed />
+
+  <h2>{w.moneyTitle}</h2>
+  <p set:html={rich(w.moneyText)} />
+</Page>

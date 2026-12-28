@@ -1,0 +1,13 @@
+---
+import { words } from '../../content/pages';
+import { language } from '../../i18n/languages';
+import Page from '../Page.astro';
+
+const { lang } = Astro.props as { lang: string };
+const w = words<typeof import('../../content/404/en.json')>('404', lang);
+---
+
+<Page page="404" lang={lang}>
+  <p>{w.text}</p>
+  <p><a href={language(lang).path}>{w.link}</a></p>
+</Page>

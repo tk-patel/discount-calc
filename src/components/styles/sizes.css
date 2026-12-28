@@ -19,6 +19,10 @@
   .keys { gap: 0 4px; padding-bottom: env(safe-area-inset-bottom); }
   .app .keys button { border-radius: 0; box-shadow: inset 0 -1px 0 var(--key-edge); }
   .hint { display: none; }
+  /* Three add buttons run longer in other languages: they keep between the two bar buttons, and
+     take a second row rather than reach either. */
+  :root:not(:lang(en)) .adds { inset-inline: 76px 48px; translate: none; flex-wrap: wrap; justify-content: center; align-content: center; height: 44px; gap: 0 10px; font-size: 11px; }
+  :root:not(:lang(en)) .app .adds button { height: auto; min-height: 24px; min-width: 24px; }
 }
 @container app (max-width: 350px) {
   .row.long, .app .row.long { font-size: 11px; gap: 4px; }
@@ -59,4 +63,5 @@
   .total { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   .total:has(.undo) { padding-bottom: max(11px, env(safe-area-inset-bottom)); }
   .adds { left: 25%; }
+  :root:not(:lang(en)) .adds { inset-inline: 76px calc(50% + 48px); }
 }

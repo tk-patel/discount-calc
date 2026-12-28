@@ -20,7 +20,6 @@ import {
   type ReverseInput,
   type TypedLimits,
 } from '../engine';
-import type { parseAmount, parsePercent } from '../engine/parse';
 // From its own module: the barrel would not let it be shaken free.
 import { canFindPercentOff } from '../engine/reverse';
 import {
@@ -35,22 +34,18 @@ import {
 } from '../components/places';
 import { decimals } from '../components/format';
 import { decodeShare } from './share';
+import type { Zhe } from '../zhe/zhe';
 import { clearCalculation, loadCalculation, loadPreferences, saveCalculation, savePreferences } from './storage';
 import type { Preferences, Snapshot } from './types';
 
 export type DealField = 'buy' | 'get' | 'percent' | 'count' | 'amount' | 'qty';
 /** The value being edited. Discounts are "d" and their id. */
-/** What reads pasted text. It arrives with the sheets (components/Sheets.svelte). */
-export interface Readers {
-  parseAmount: typeof parseAmount;
-  parsePercent: typeof parsePercent;
-}
-
 export type FieldId = 'price' | 'tax' | 'pay' | DealField | `d${number}`;
 
 export interface DiscountLine {
   id: number;
-  unit: 'percent' | 'amount';
+  /** "zhe" is a percentage typed and shown as 折. */
+  unit: 'percent' | 'amount' | 'zhe';
   raw: string;
 }
 
@@ -65,7 +60,7 @@ export interface DealDraft {
 }
 
 export type Preset = 'bogo' | 'half' | 'three' | 'set' | 'other' | 'quantity';
-export type SheetName = 'country' | 'province' | 'deals' | 'menu' | 'share';
+export type SheetName = 'country' | 'province' | 'deals' | 'menu' | 'share' | 'language';
 export type Find = 'percent' | 'price';
 
 /** What working backwards produced, for the receipt and the line under the total. */
@@ -75,7 +70,7 @@ export type Found =
   | { kind: 'tooHigh' }
   | { kind: 'impossible'; reason: 'any-price' | 'unreachable' | 'free' };
 
-const COUNT_LIMITS: TypedLimits = { decimals: 0, max: BigInt(MAX_QUANTITY) };
+export const COUNT_LIMITS: TypedLimits = { decimals: 0, max: BigInt(MAX_QUANTITY) };
 const UNDO_MS = 5000;
 const NO_DEAL: DealDraft = { kind: 'none', buy: '1', get: '1', percent: '100', count: '2', amount: '' };
 
@@ -135,8 +130,16 @@ export class Calculator {
     installHintShown: false,
   };
 
+  /** 折, on the zh-Hans page. */
+  readonly zhe: Zhe | null;
+  /** The page's language, which numbers follow. */
+  readonly #lang: string;
+
   /** With a link, the embedded form, filled from the start. */
-  constructor(link?: string) {
+  constructor(link?: string, lang = 'en', zhe: Zhe | null = null) {
+    this.zhe = zhe;
+    this.#lang = lang;
+    this.locale = lang;
     this.embedded = link !== undefined;
     if (link === undefined) return;
     this.openLink(`#${link}`);
@@ -167,11 +170,14 @@ export class Calculator {
 
   discountValues = $derived<Discount[]>(
     this.discounts.map((d) =>
-      d.unit === 'percent'
-        ? { kind: 'percent', value: typedValue(d.raw, 3) }
-        : { kind: 'amount', value: typedValue(d.raw, this.decimals) },
+      d.unit === 'amount'
+        ? { kind: 'amount', value: typedValue(d.raw, this.decimals) }
+        : { kind: 'percent', value: d.unit === 'zhe' ? this.zhe!.off(d.raw) : typedValue(d.raw, 3) },
     ),
   );
+
+  /** Whether the receipt speaks in 折: unless its first discount was switched to % or money. */
+  folded = $derived.by(() => !!this.zhe && (this.discounts[0]?.unit ?? 'zhe') === 'zhe');
 
   /** The receipt as typed, before any working backwards. */
   typed = $derived<CalcInput>({
@@ -217,11 +223,14 @@ export class Calculator {
 
   /** Runs once in the browser, after the server's empty receipt has been matched. */
   start(hash: string, languages: readonly string[], timeZone: string | undefined): void {
-    this.locale = safeLocale(languages);
+    this.locale = numberLocale(this.#lang, languages);
     this.#prefs = loadPreferences();
     this.#update((prefs) => (prefs.visits += 1));
 
-    const here = this.#here(languages, timeZone);
+    // Where the receipt was, when it is carried to another language's page (LanguageSheet).
+    const at = /&at=([A-Z]{2})(?:\.([A-Z]{2}))?$/.exec(hash);
+    if (at?.[2]) this.#prefs.province = at[2];
+    const here = this.#here(languages, timeZone, at?.[1]);
     if (!this.openLink(hash, here)) {
       const last = loadCalculation();
       if (last) this.#load(this.#current(last));
@@ -230,8 +239,8 @@ export class Calculator {
     this.ready = true;
   }
 
-  #here(languages: readonly string[], timeZone: string | undefined) {
-    const { country } = this.#prefs;
+  #here(languages: readonly string[], timeZone: string | undefined, carried?: string) {
+    const country = carried ?? this.#prefs.country;
     return locate(country ? { country } : null, timeZone, languages, locateData());
   }
 
@@ -293,16 +302,20 @@ export class Calculator {
               amount: typedFromValue(deal.amount, places),
             }
           : { ...NO_DEAL };
-    this.discounts = input.discounts.map((d) => ({
-      id: this.#nextId++,
-      unit: d.kind,
-      raw: typedFromValue(d.value, d.kind === 'percent' ? 3 : places),
-    }));
+    this.discounts = input.discounts.map((d) => ({ id: this.#nextId++, ...this.line(d) }));
     this.taxMode = input.tax.mode;
     this.taxRate =
       input.tax.mode === 'off' ? this.#rateFor(country, province) : text(input.tax.rate, 3);
     this.#reset();
     this.generation += 1;
+  }
+
+  /** A discount as a line that can be typed in: a percentage in 折 where that can say it. */
+  line({ kind, value }: Discount): Pick<DiscountLine, 'unit' | 'raw'> {
+    const zhe = kind === 'percent' ? this.zhe?.raw(value) : null;
+    return zhe
+      ? { unit: 'zhe', raw: zhe }
+      : { unit: kind, raw: typedFromValue(value, kind === 'percent' ? 3 : this.decimals) };
   }
 
   /** A country with its remembered or usual tax. */
@@ -321,7 +334,7 @@ export class Calculator {
     this.payTyped = null;
     this.findChoice = null;
     this.sheet = null;
-    this.#dismiss();
+    this.dismiss();
   }
 
   /** Keeps the receipt for an hour, as it reads on screen. */
@@ -353,7 +366,7 @@ export class Calculator {
     return this.#discount(id)?.raw ?? '';
   }
 
-  #write(id: FieldId, value: string): void {
+  write(id: FieldId, value: string): void {
     if (id === 'price') this.price = value;
     else if (id === 'tax') {
       this.taxRate = value;
@@ -361,11 +374,11 @@ export class Calculator {
     } else if (id === 'pay') this.payTyped = value;
     else if (id === 'qty') this.qty = value;
     else if (isDealField(id)) this.draft = { ...this.draft, [id]: value };
-    else this.#change(id, { raw: value });
+    else this.change(id, { raw: value });
   }
 
   /** Lines are replaced rather than changed, so the state needs no deep tracking. */
-  #change(id: FieldId, patch: Partial<DiscountLine>): void {
+  change(id: FieldId, patch: Partial<DiscountLine>): void {
     this.discounts = this.discounts.map((d) => (`d${d.id}` === id ? { ...d, ...patch } : d));
   }
 
@@ -385,11 +398,18 @@ export class Calculator {
     this.active === 'price' ? this.discounts[0] : this.#discount(this.active),
   );
 
+  /** The percentage the chips show as pressed, or -1. */
+  chipOn = $derived.by(() => {
+    const at = this.chipTarget ? this.discounts.indexOf(this.chipTarget) : -1;
+    const value = this.discountValues[at];
+    return value?.kind === 'percent' ? value.value : -1n;
+  });
+
   // ---------------------------------------------------------------- actions
 
   /** `focused` is a move by keyboard or screen reader, which doesn't end the offer to undo. */
   activate(id: FieldId, focused = false): void {
-    if (!focused) this.#dismiss();
+    if (!focused) this.dismiss();
     if (id !== this.active) {
       this.#leave();
       this.active = id;
@@ -424,14 +444,17 @@ export class Calculator {
   }
 
   key(key: Key): void {
-    this.#dismiss();
+    this.dismiss();
     const id = this.active;
     const selected = this.entry === 'selected';
     const before = selected ? '' : this.raw(id);
-    const next = pressKey(before, key, this.limits(id));
+    const next =
+      this.#discount(id)?.unit === 'zhe'
+        ? this.zhe!.press(before, key)
+        : pressKey(before, key, this.limits(id));
     // A key that does nothing leaves a selected value alone.
     if (selected && next === '') return;
-    this.#write(id, next);
+    this.write(id, next);
     this.entry = 'typing';
   }
 
@@ -447,14 +470,14 @@ export class Calculator {
   });
 
   delete(): void {
-    this.#dismiss();
+    this.dismiss();
     const id = this.active;
     const raw = this.raw(id);
     if (this.entry === 'selected') {
-      this.#write(id, '');
+      this.write(id, '');
       this.entry = 'typing';
     } else if (raw !== '') {
-      this.#write(id, raw.slice(0, -1));
+      this.write(id, raw.slice(0, -1));
     } else if (id[0] === 'd') {
       const at = this.discounts.findIndex((d) => `d${d.id}` === id);
       this.discounts = this.discounts.toSpliced(at, 1);
@@ -470,7 +493,7 @@ export class Calculator {
   }
 
   next(): void {
-    this.#dismiss();
+    this.dismiss();
     if (this.editingDeal) {
       const order: DealField[] =
         this.draft.kind === 'setPrice'
@@ -497,30 +520,45 @@ export class Calculator {
     this.payTyped = null;
   }
 
-  /** "% / $": switches the discount being edited between percent and amount. */
+  /** "% / $": switches the discount being edited between percent and amount (and 折). */
   toggleUnit(): void {
     const line = this.#discount(this.active);
     if (!line) return;
-    this.#dismiss();
-    this.#change(this.active, { unit: line.unit === 'percent' ? 'amount' : 'percent' });
-    const { decimals: places, max } = this.limits(this.active);
-    const fraction = line.raw.split('.')[1] ?? '';
-    const fits = fraction.length <= places && typedValue(line.raw, places) <= max;
-    if (!fits) this.#change(this.active, { raw: '' });
+    this.dismiss();
+    if (line.unit === 'zhe') {
+      // Between 折 and % the value stays: 8折 is 20% off.
+      const off = this.zhe!.off(line.raw);
+      this.change(this.active, { unit: 'percent', raw: off ? typedFromValue(off, 3) : '' });
+    } else if (line.unit === 'amount' && this.zhe) {
+      const raw = line.raw ? (this.zhe.raw(typedValue(line.raw, 3)) ?? '') : '';
+      this.change(this.active, { unit: 'zhe', raw });
+    } else {
+      this.change(this.active, { unit: line.unit === 'percent' ? 'amount' : 'percent' });
+      const { decimals: places, max } = this.limits(this.active);
+      const fraction = line.raw.split('.')[1] ?? '';
+      const fits = fraction.length <= places && typedValue(line.raw, places) <= max;
+      if (!fits) this.change(this.active, { raw: '' });
+    }
     this.entry = this.raw(this.active) ? 'selected' : 'typing';
     this.full = true;
   }
 
   chip(percent: number): void {
-    this.#dismiss();
+    this.dismiss();
     if (this.active !== 'price' && this.active[0] !== 'd') return;
     const line = this.chipTarget;
     const onPrice = this.active === 'price';
-    if (line?.unit === 'percent' && typedValue(line.raw, 3) === BigInt(percent) * 1000n) {
+    const value = BigInt(percent) * 1000n;
+    // In 折 unless the line was switched to %.
+    const set: Pick<DiscountLine, 'unit' | 'raw'> =
+      line?.unit !== 'percent' && this.zhe
+        ? { unit: 'zhe', raw: this.zhe.raw(value)! }
+        : { unit: 'percent', raw: String(percent) };
+    if (line && this.chipOn === value) {
       this.discounts = this.discounts.filter((d) => d !== line);
       if (!onPrice) this.#toPrice();
-    } else if (line) this.#change(`d${line.id}`, { unit: 'percent', raw: String(percent) });
-    else this.discounts = [{ id: this.#nextId++, unit: 'percent', raw: String(percent) }];
+    } else if (line) this.change(`d${line.id}`, set);
+    else this.discounts = [{ id: this.#nextId++, ...set }];
 
     if (this.active === 'price') {
       // Ready for the next item's price.
@@ -532,12 +570,12 @@ export class Calculator {
   }
 
   addDiscount(): void {
-    this.#dismiss();
+    this.dismiss();
     this.#leave();
     let line = this.discounts.find((d) => !d.raw);
     if (!line) {
       if (this.discounts.length >= MAX_DISCOUNTS) return this.#toPrice();
-      line = { id: this.#nextId++, unit: 'percent', raw: '' };
+      line = { id: this.#nextId++, unit: this.zhe ? 'zhe' : 'percent', raw: '' };
       this.discounts = [...this.discounts, line];
     }
     this.active = `d${line.id}`;
@@ -546,14 +584,14 @@ export class Calculator {
   }
 
   swap(i: number, j: number): void {
-    this.#dismiss();
+    this.dismiss();
     const [first, second] = [this.discounts[i], this.discounts[j]];
     if (!first || !second) return;
     this.discounts = this.discounts.with(i, second).with(j, first);
   }
 
   newReceipt(): void {
-    this.#dismiss();
+    this.dismiss();
     this.#leave();
     const receipt: Receipt = {
       price: this.price,
@@ -568,14 +606,14 @@ export class Calculator {
     this.#toPrice();
     this.findChoice = null;
     this.cleared = true;
-    this.#timer = setTimeout(() => this.#dismiss(), UNDO_MS);
+    this.#timer = setTimeout(() => this.dismiss(), UNDO_MS);
   }
 
   undo(): void {
     if (!this.#saved) return;
     this.#put(this.#saved.receipt);
     this.#toPrice();
-    this.#dismiss();
+    this.dismiss();
   }
 
   #put({ price, qty, draft, discounts }: Receipt): void {
@@ -586,38 +624,17 @@ export class Calculator {
   }
 
   /** Any key ends the offer to undo, and clears the paste message. */
-  #dismiss(): void {
+  dismiss(): void {
     clearTimeout(this.#timer);
     this.cleared = false;
     this.badPaste = false;
     this.sheetFailed = false;
   }
 
-  /** Pasted text goes into the line being edited. */
-  paste(text: string, read: Readers | null): void {
-    this.#dismiss();
-    const id = this.active;
-    const { decimals: places, max } = this.limits(id);
-    const context = { locale: this.locale, currency: this.currency };
-    const isAmount = places === this.decimals && max === amountLimits(this.currency).max;
-    let value: bigint | null;
-    if (!read) value = null;
-    else if (max === COUNT_LIMITS.max) {
-      value = /^\s*\d{1,3}\s*$/.test(text) ? BigInt(text.trim()) : null;
-    } else value = isAmount ? read.parseAmount(text, context) : read.parsePercent(text, context);
-
-    if (value === null) {
-      this.badPaste = true;
-      return;
-    }
-    this.#write(id, typedFromValue(value, places));
-    this.entry = 'typing';
-  }
-
   // ---------------------------------------------------------------- tax
 
   setTaxMode(mode: TaxMode): void {
-    this.#dismiss();
+    this.dismiss();
     this.taxMode = mode;
     this.#rememberTax();
     if (mode === 'off' && this.active === 'tax') this.#toPrice();
@@ -628,7 +645,7 @@ export class Calculator {
   }
 
   addTax(): void {
-    this.#dismiss();
+    this.dismiss();
     this.#leave();
     if (this.country === 'CA' && !this.province && !this.#rateFor('CA', null)) {
       this.sheet = 'province';
@@ -675,7 +692,7 @@ export class Calculator {
   // ---------------------------------------------------------------- country
 
   setCountry(country: string): void {
-    this.#dismiss();
+    this.dismiss();
     this.#leave();
     const currency = currencyOf(country);
     if (!currency) return;
@@ -706,7 +723,7 @@ export class Calculator {
   choose(preset: Preset): void {
     this.sheet = null;
     this.#leave();
-    this.#dismiss();
+    this.dismiss();
     const size = (draft: DealDraft) =>
       draft.kind === 'setPrice' ? Number(draft.count) : Number(draft.buy) + Number(draft.get);
     const items = (draft: DealDraft) => String(Math.max(this.quantity, size(draft)));
@@ -750,7 +767,7 @@ export class Calculator {
 
   /** Opens the editor for the deal on the receipt, or for the number of items. */
   editDeal(field?: DealField): void {
-    this.#dismiss();
+    this.dismiss();
     this.#leave();
     this.#edit(field ?? (this.draft.kind === 'setPrice' ? 'amount' : this.hasDeal ? 'buy' : 'qty'));
   }
@@ -837,16 +854,12 @@ export class Calculator {
     }
     if (kept.discounts) {
       const id = this.discounts[0]?.id;
-      this.discounts = kept.discounts.map(({ kind, value }) => ({
-        id: id ?? this.#nextId++,
-        unit: kind,
-        raw: typedFromValue(value, kind === 'percent' ? 3 : this.decimals),
-      }));
+      this.discounts = kept.discounts.map((d) => ({ id: id ?? this.#nextId++, ...this.line(d) }));
     }
   }
 
   setFind(find: Find): void {
-    this.#dismiss();
+    this.dismiss();
     this.findChoice = find;
   }
 
@@ -876,17 +889,26 @@ function isDealField(id: FieldId): id is DealField {
   );
 }
 
-/** The browser's first language that Intl accepts. */
-function safeLocale(languages: readonly string[]): string {
-  for (const language of languages) {
+/**
+ * The visitor's own tag for the page's language (fr-CA, de-CH, en-IN), else the language's own. On
+ * the English page, someone whose first language there is no page for keeps their own formats.
+ */
+function numberLocale(lang: string, languages: readonly string[]): string {
+  const primary = (tag: string) => tag.split('-')[0]!.toLowerCase();
+  const own = languages.find(
+    (tag) => primary(tag) === primary(lang) && !/-(hant|tw|hk|mo)\b/i.test(lang === 'zh-Hans' ? tag : ''),
+  );
+  const [first = ''] = languages;
+  const other = lang === 'en' && !/^(es|pt|fr|de|hi|ja|zh|ar)\b/i.test(first) ? first : '';
+  for (const tag of [own, other, lang]) {
     try {
       // Latin digits, so amounts, typed values and the keys always match.
-      if (Intl.NumberFormat.supportedLocalesOf(language).length) {
-        return new Intl.Locale(language, { numberingSystem: 'latn' }).toString();
+      if (tag && Intl.NumberFormat.supportedLocalesOf(tag).length) {
+        return new Intl.Locale(tag, { numberingSystem: 'latn' }).toString();
       }
     } catch {
       // Not a language tag.
     }
   }
-  return 'en';
+  return lang;
 }

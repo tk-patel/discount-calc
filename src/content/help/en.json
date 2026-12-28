@@ -1,0 +1,44 @@
+{
+  "title": "Help",
+  "description": "How to use the calculator, how it rounds, working backwards, keyboard use and adding it to your phone.",
+  "quickTitle": "The quick way",
+  "quickSteps": [
+    "Type the price.",
+    "Tap a percentage, such as 30%."
+  ],
+  "quickText": "The total is there at once. There is no button to work it out. To change something, tap its line on the receipt and type the new value.",
+  "buttons": [
+    "**+ Discount** adds another discount. The **% / $** key switches it to an amount of money, shown with your own currency sign.",
+    "**+ Deal** is for offers such as buy one, get one, or 2 for a set price.",
+    "**+ Tax** adds a tax rate. Where prices already include tax, the receipt shows it without you asking.",
+    "**New** clears the price, discounts and deal, and keeps your country and tax. You can undo it for a few seconds."
+  ],
+  "roundingTitle": "Rounding, and why a till can differ by a cent",
+  "roundingText": [
+    "Each line is rounded to the smallest unit of your currency, with halves rounded up, before the next line is worked out. That way the receipt always adds up. For example, 30% of $79.99 is $23.997, so the line shows $24.00.",
+    "A shop may round only at the end, or round each item separately. Its total can then differ from this one by a cent. The till is what you pay."
+  ],
+  "taxTitle": "Tax rates",
+  "taxText": "A tax rate that the calculator fills in for your country or province is only a starting point. Rates change, and some goods have a lower rate. You can always edit it. Where no rate is filled in, as in the United States, type the one from a recent receipt.",
+  "backwardsTitle": "Working backwards",
+  "backwardsIntro": "Tap **You pay**, type an amount, and choose what to find.",
+  "backwardsChoices": [
+    "**Find % off.** The price was $80.00 and now it is $52.00. That is 35% off.",
+    "**Find original price.** You have $100.00, the discount is 30% and tax of 8.25% is added. You can afford a price tag of $131.97."
+  ],
+  "backwardsText": "Find % off is offered when there is a price, no deal and no more than one discount. Some totals cannot be reached exactly. The calculator then shows the nearest answer, marked ≈.",
+  "keyboardTitle": "Using a keyboard",
+  "keyboard": [
+    "Type digits, and `.` or `,` for decimals.",
+    "`%` switches a discount between percent and amount.",
+    "`Tab` moves between controls. `Enter` goes to the next line.",
+    "`Backspace` deletes. `Esc` closes a panel or the deal lines.",
+    "You can paste a price such as $1,299.00 or 1.299,00 €."
+  ],
+  "installTitle": "Adding it to your phone",
+  "install": [
+    "**iPhone or iPad:** open the calculator in Safari, tap Share, then Add to Home Screen.",
+    "**Android:** open the calculator in Chrome, open the menu, then tap Install app or Add to Home screen."
+  ],
+  "installText": "It then opens like any other app. After your first visit it also works without a signal. On an iPhone this is worth doing, because Safari can delete what a website has saved if you do not visit it for a while."
+}

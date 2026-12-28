@@ -1,0 +1,28 @@
+---
+import { words } from '../../content/pages';
+import { rich } from '../../content/rich';
+import Page from '../Page.astro';
+
+const { lang } = Astro.props as { lang: string };
+const w = words<typeof import('../../content/privacy/en.json')>('privacy', lang);
+---
+
+<Page page="privacy" lang={lang}>
+  <p set:html={rich(w.lead)} />
+  <p set:html={rich(w.intro)} />
+
+  <h2>{w.savedTitle}</h2>
+  <ul>
+    {w.saved.map((text) => <li set:html={rich(text)} />)}
+  </ul>
+  <p set:html={rich(w.savedText)} />
+
+  <h2>{w.clearTitle}</h2>
+  <p set:html={rich(w.clearText)} />
+
+  <h2>{w.hostTitle}</h2>
+  <p set:html={rich(w.hostText)} />
+
+  <h2>{w.shareTitle}</h2>
+  <p set:html={rich(w.shareText)} />
+</Page>

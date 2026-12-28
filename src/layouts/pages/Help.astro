@@ -1,0 +1,43 @@
+---
+import { words } from '../../content/pages';
+import { rich } from '../../content/rich';
+import Page from '../Page.astro';
+
+const { lang } = Astro.props as { lang: string };
+const w = words<typeof import('../../content/help/en.json')>('help', lang);
+---
+
+<Page page="help" lang={lang}>
+  <h2>{w.quickTitle}</h2>
+  <ol>
+    {w.quickSteps.map((text) => <li set:html={rich(text)} />)}
+  </ol>
+  <p set:html={rich(w.quickText)} />
+  <ul>
+    {w.buttons.map((text) => <li set:html={rich(text)} />)}
+  </ul>
+
+  <h2>{w.roundingTitle}</h2>
+  {w.roundingText.map((text) => <p set:html={rich(text)} />)}
+
+  <h2>{w.taxTitle}</h2>
+  <p set:html={rich(w.taxText)} />
+
+  <h2>{w.backwardsTitle}</h2>
+  <p set:html={rich(w.backwardsIntro)} />
+  <ul>
+    {w.backwardsChoices.map((text) => <li set:html={rich(text)} />)}
+  </ul>
+  <p set:html={rich(w.backwardsText)} />
+
+  <h2>{w.keyboardTitle}</h2>
+  <ul>
+    {w.keyboard.map((text) => <li set:html={rich(text)} />)}
+  </ul>
+
+  <h2 id="install">{w.installTitle}</h2>
+  <ul>
+    {w.install.map((text) => <li set:html={rich(text)} />)}
+  </ul>
+  <p set:html={rich(w.installText)} />
+</Page>

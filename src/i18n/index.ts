@@ -1,14 +1,38 @@
 // Every visible string. Whole sentences with {placeholders}; never built from pieces.
-import en from './en.json';
+// The page's own language travels in it as a data block (layouts/Strings.astro), not in the script.
+import type en from './en.json';
 
-export type Key = keyof typeof en;
-const strings: Record<string, string> = { ...en };
+export type Key =
+  | keyof typeof en
+  // Only in zh-Hans.json, for 折.
+  | 'line.zhe'
+  | 'line.zheExtra'
+  | 'line.zheFound'
+  | 'zhe.unit'
+  | 'zhe.full'
+  | 'zhe.free'
+  | 'zhe.about'
+  | 'zhe.off'
+  | 'zhe.find'
+  | 'zhe.field'
+  // Added by the build (i18n/page-strings.ts).
+  | 'lang'
+  | 'path.help'
+  | 'path.privacy'
+  | 'path.helpIn'
+  | 'path.privacyIn';
 
-/** The sheets' own strings, which arrive with them (scripts/split-strings.mjs). */
-export function addStrings(more: Record<string, string>): void {
-  Object.assign(strings, more);
-}
+export type Strings = Record<string, string>;
 type Params = Record<string, string | number>;
+let strings: Strings = {};
+
+export function useStrings(table: Strings): void {
+  strings = table;
+}
+
+/** The page's data block, in the browser. */
+export const pageStrings = (): Strings =>
+  JSON.parse(document.getElementById('strings')!.textContent!) as Strings;
 
 export function t(key: Key, params: Params = {}): string {
   return strings[key]!.replace(/\{(\w+)\}/g, (all, name: string) =>

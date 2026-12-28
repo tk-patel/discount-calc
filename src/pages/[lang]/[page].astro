@@ -1,0 +1,31 @@
+---
+// A text page in another language, built only once its words are there (src/content/README.md).
+import { hasPage, PAGE_NAMES, type PageName } from '../../content/pages';
+import { LANGUAGES } from '../../i18n/languages';
+import Bogo from '../../layouts/pages/Bogo.astro';
+import Help from '../../layouts/pages/Help.astro';
+import NotFound from '../../layouts/pages/NotFound.astro';
+import Privacy from '../../layouts/pages/Privacy.astro';
+import SalesTax from '../../layouts/pages/SalesTax.astro';
+import Stacked from '../../layouts/pages/Stacked.astro';
+
+export const getStaticPaths = () =>
+  LANGUAGES.filter((entry) => entry.code !== 'en').flatMap((entry) =>
+    PAGE_NAMES.filter((page) => hasPage(page, entry.code)).map((page) => ({
+      params: { lang: entry.code.toLowerCase(), page },
+      props: { code: entry.code },
+    })),
+  );
+
+const bodies: Record<PageName, typeof Help> = {
+  help: Help,
+  privacy: Privacy,
+  '404': NotFound,
+  'stacked-discounts': Stacked,
+  'sales-tax': SalesTax,
+  bogo: Bogo,
+};
+const Body = bodies[Astro.params.page as PageName];
+---
+
+<Body lang={Astro.props.code} />

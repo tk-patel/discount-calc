@@ -1,43 +1,62 @@
 ---
-// Layout for the text pages: a sheet of receipt paper on the till.
+// Layout for the text pages: a sheet of receipt paper on the till. The words are src/content/.
 import '../styles/page.css';
-import { FEEDBACK_EMAIL } from '../site';
+import { linkLang, pageLangs, pagePath, words, type PageName } from '../content/pages';
+import type { Common, Words } from '../content/types';
+import { language } from '../i18n/languages';
+import { TABLES } from '../i18n/tables';
+import { alternates, FEEDBACK_EMAIL, localName, SITE_NAME } from '../site';
+import Zhe from '../zhe/Zhe.astro';
 import Base from './Base.astro';
+import Strings from './Strings.astro';
 
 interface Props {
-  title: string;
-  /** The h1, when it differs from the browser title. */
-  heading?: string;
-  description: string;
-  noindex?: boolean;
+  page: PageName;
+  lang: string;
+  /** The page has a calculator in it, which needs the language's strings. */
+  calculator?: boolean;
 }
 
-const { title, heading = title, description, noindex } = Astro.props;
-const links = [
-  ['/help/', 'Help'],
-  ['/stacked-discounts/', 'Stacked discounts'],
-  ['/sales-tax/', 'Sales tax and VAT'],
-  ['/bogo/', 'Buy one, get one'],
-  ['/privacy/', 'Privacy'],
-];
+const { page, lang, calculator = false } = Astro.props;
+const { title, heading = title, description } = words<Words>(page, lang);
+const common = words<Common>('common', lang);
+const missing = page === '404';
+const links = (['help', 'stacked-discounts', 'sales-tax', 'bogo', 'privacy'] as const).map((name) => {
+  const to = linkLang(name, lang);
+  return {
+    href: pagePath(name, lang),
+    label: to === lang ? common[name] : `${common[name]} (${common.inEnglish})`,
+    hreflang: to === lang ? undefined : to,
+  };
+});
 ---
 
-<Base title={title} description={description} noindex={noindex}>
+<Base
+  title={title}
+  description={description}
+  noindex={missing}
+  lang={lang}
+  siteName={lang === 'en' ? SITE_NAME : localName(TABLES[lang]!['app.name']!)}
+  manifest={lang === 'en' ? undefined : `/manifests/${lang.toLowerCase()}.webmanifest`}
+  alternates={missing ? [] : alternates(pageLangs(page), `${page}/`)}
+>
+  {calculator && <Strings lang={lang} />}
+  {calculator && lang === 'zh-Hans' && <Zhe />}
   <div class="page">
     <header class="page-bar">
-      <a href="/"><span aria-hidden="true">←</span> Calculator</a>
+      <a href={language(lang).path}><span aria-hidden="true">←</span> {common.back}</a>
     </header>
     <main class="page-paper">
       <h1>{heading}</h1>
       <slot />
     </main>
     <footer class="page-foot">
-      <nav aria-label="More pages">
+      <nav aria-label={common.morePages}>
         <ul>
           {
-            links.map(([href, label]) => (
+            links.map(({ href, label, hreflang }) => (
               <li>
-                <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+                <a href={href} hreflang={hreflang} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
                   {label}
                 </a>
               </li>
@@ -46,7 +65,7 @@ const links = [
           {
             FEEDBACK_EMAIL && (
               <li>
-                <a href={`mailto:${FEEDBACK_EMAIL}`}>Send feedback</a>
+                <a href={`mailto:${FEEDBACK_EMAIL}`}>{common.feedback}</a>
               </li>
             )
           }

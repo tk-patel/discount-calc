@@ -44,6 +44,7 @@
     aria-disabled={!line}
     {@attach tap(() => calc.toggleUnit())}
   >
+    {#if calc.zhe}<span class={{ on: unit === 'zhe' }}>{t('zhe.unit')}</span> /{/if}
     <span class={{ on: unit === 'percent' }}>%</span> /
     <span class={{ on: unit === 'amount', unready: !calc.ready }}>{symbol(calc.currency, calc.locale)}</span>
   </button>

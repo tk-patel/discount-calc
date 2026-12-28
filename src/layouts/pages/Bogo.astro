@@ -1,0 +1,38 @@
+---
+import { words } from '../../content/pages';
+import { rich } from '../../content/rich';
+import type { Common, Receipt } from '../../content/types';
+import CalculatorSlot from '../CalculatorSlot.astro';
+import Example from '../Example.astro';
+import Page from '../Page.astro';
+
+const { lang } = Astro.props as { lang: string };
+const w = words<typeof import('../../content/bogo/en.json')>('bogo', lang);
+const common = words<Common>('common', lang);
+const open = common.openInCalculator;
+const pay = common.youPay;
+---
+
+<Page page="bogo" lang={lang} calculator>
+  <p set:html={rich(w.intro)} />
+
+  <h2>{w.halfTitle}</h2>
+  <p set:html={rich(w.halfText)} />
+  <Example {...(w.half as Receipt)} pay={pay} />
+  <CalculatorSlot hash="v=1&c=USD&p=40&q=2&g=1x1x50" label={open} embed />
+
+  <h2>{w.threeTitle}</h2>
+  <p set:html={rich(w.threeText)} />
+  <Example {...(w.three as Receipt)} pay={pay} />
+  <CalculatorSlot hash="v=1&c=USD&p=15&q=3&g=2x1x100" label={open} />
+
+  <h2>{w.setTitle}</h2>
+  <p set:html={rich(w.setText)} />
+  <Example {...(w.pair as Receipt)} pay={pay} />
+  <CalculatorSlot hash="v=1&c=USD&p=18&q=2&s=2x30" label={open} />
+  <Example {...(w.odd as Receipt)} pay={pay} />
+  <CalculatorSlot hash="v=1&c=USD&p=18&q=3&s=2x30" label={open} />
+
+  <h2>{w.noneTitle}</h2>
+  <p set:html={rich(w.noneText)} />
+</Page>

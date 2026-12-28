@@ -76,7 +76,7 @@ body:has(> #calculator) {
 .app input.value {
   position: absolute;
   /* Anchored at the end: a short value's 24px reaches back into the line, never off the paper. */
-  right: 0;
+  inset-inline-end: 0;
   top: calc(50% - 22px);
   width: max(100%, 24px);
   height: 44px;
