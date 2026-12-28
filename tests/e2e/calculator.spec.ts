@@ -1,5 +1,5 @@
 // The calculator screen, against the built site, so the Content-Security-Policy applies.
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Browser, type Page } from '@playwright/test';
 
 /** Every test fails on a console error, a warning or a policy violation. */
 const test = base.extend<{ quiet: void }>({
@@ -599,26 +599,130 @@ test.describe('memory and links', () => {
     await expect(hint).toHaveCount(0);
   });
 
-  test('keeps calculating when the sheets can’t be fetched', async ({ browser, baseURL }) => {
-    // Its own context: the failed request is meant to be on the console.
-    const context = await browser.newContext({ baseURL, serviceWorkers: 'block' });
-    await context.route('**/Sheets*.js', (route) => route.abort());
-    const page = await context.newPage();
-    await open(page);
-    await keys(page, '80');
-    await button(page, 'Menu');
-    await expect(page.locator('.keys')).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await chip(page, 30);
-    await expect(total(page)).toHaveValue('$56.00');
-    await context.close();
-  });
-
   test('says when it is offline', async ({ page, context }) => {
     await open(page);
     await context.setOffline(true);
     await expect(page.getByText('Offline', { exact: true })).toBeVisible();
     await context.setOffline(false);
     await expect(page.getByText('Offline', { exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe('when the sheets can’t be fetched', () => {
+  // Their own contexts: the failed request is meant to be on the console.
+  async function blocked(browser: Browser, baseURL: string | undefined) {
+    const context = await browser.newContext({ baseURL, serviceWorkers: 'block' });
+    const net = { down: true };
+    await context.route('**/Sheets*.js*', (route) => (net.down ? route.abort() : route.continue()));
+    const page = await context.newPage();
+    // No preloading when idle: the first request is the tap's.
+    await page.addInitScript(() => (window.requestIdleCallback = () => 0));
+    await open(page);
+    return { context, page, net };
+  }
+
+  test('the next tap tries again, and works', async ({ browser, baseURL }) => {
+    const { context, page, net } = await blocked(browser, baseURL);
+    await keys(page, '80');
+    await button(page, 'Menu');
+    await expect(page.locator('.under')).toContainText('That didn’t open');
+    net.down = false;
+    await button(page, 'Menu');
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await button(page, 'Close');
+    await expect(page.locator('.under')).not.toContainText('That didn’t open');
+    await context.close();
+  });
+
+  test('says so in one sentence and keeps calculating', async ({ browser, baseURL }) => {
+    const { context, page } = await blocked(browser, baseURL);
+    await keys(page, '80');
+    for (const open of [
+      () => button(page, 'Menu'),
+      () => page.locator('.bar button').first().click(),
+      () => button(page, '+ Deal'),
+    ]) {
+      await open();
+      await expect(page.locator('.under')).toHaveText(
+        'That didn’t open. Check your connection and tap again.',
+      );
+      await expect(page.locator('.keys')).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
+    await chip(page, 30);
+    await expect(total(page)).toHaveValue('$56.00');
+    await expect(page.locator('.under')).toHaveText('You save $24.00, 30% off');
+    await context.close();
+  });
+});
+
+test.describe('chips and keys', () => {
+  /** Whether the pressed chip is wholly inside the strip. */
+  const shown = (page: Page) =>
+    page.evaluate(() => {
+      const strip = document.querySelector('.chips')!.getBoundingClientRect();
+      const chip = document.querySelector('.chips .on')!.getBoundingClientRect();
+      return chip.left >= strip.left - 0.5 && chip.right <= strip.right + 0.5;
+    });
+  const scrolled = (page: Page) => page.locator('.chips').evaluate((el) => Math.round(el.scrollLeft));
+
+  for (const motion of ['reduce', 'no-preference'] as const) {
+    test(`the pressed chip comes into view, motion: ${motion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await open(page, '/#v=1&c=USD&p=80&d=75p,5p');
+      await expect.poll(() => shown(page)).toBe(true);
+      await field(page, 'Discount 2, percent').click();
+      await expect.poll(() => shown(page)).toBe(true);
+      await field(page, 'Discount 1, percent').click();
+      await expect.poll(() => shown(page)).toBe(true);
+      expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+    });
+  }
+
+  test('the strip stays put while a number is typed', async ({ page }) => {
+    await open(page);
+    await keys(page, '80');
+    await button(page, '+ Discount');
+    const before = await scrolled(page);
+    // 7% is no chip; 75% is one, out of view.
+    await keys(page, '75');
+    await expect(page.locator('.chips .on')).toHaveText('75%');
+    expect(await scrolled(page)).toBe(before);
+  });
+
+  test('keys never take focus, and native paste works', async ({ page }) => {
+    await open(page);
+    const price = field(page, 'Price');
+    await price.focus();
+    await keys(page, '125');
+    await expect(price).toBeFocused();
+    await button(page, 'Delete digit');
+    await expect(price).toHaveValue('$12');
+    await expect(price).toBeFocused();
+
+    // Copy from a real selection, then paste with the keyboard.
+    await page.evaluate(() => {
+      const source = document.createElement('textarea');
+      source.value = '1,299.00';
+      document.body.append(source);
+      source.select();
+    });
+    await page.keyboard.press('ControlOrMeta+c');
+    await page.evaluate(() => document.querySelector('body > textarea')!.remove());
+    await price.focus();
+    await page.keyboard.press('ControlOrMeta+v');
+    await expect(total(page)).toHaveValue('$1,299.00');
+  });
+
+  test('“Add to Home Screen” opens the help on that section', async ({ page }) => {
+    await open(page);
+    await button(page, 'Menu');
+    await page.getByRole('button', { name: 'Add to Home Screen' }).click();
+    await expect(page).toHaveURL(/\/help\/#install$/);
+    await expect(page.getByRole('heading', { name: 'Adding it to your phone' })).toBeInViewport();
+  });
+
+  test('the dev keypad page is not in the built site', async ({ request }) => {
+    expect((await request.get('/dev/keypad/')).status()).toBe(404);
   });
 });

@@ -23,16 +23,17 @@
     deal: 'keys.removeDeal',
     tax: 'keys.removeTax',
   } as const;
-  const type = (key: Key) => () => run(() => calc.key(key));
+  const tap = (act: () => void) => press(() => run(act), !calc.embedded);
+  const type = (key: Key) => tap(() => calc.key(key));
 </script>
 
 {#snippet digit(key: Key)}
-  <button type="button" {@attach press(type(key))}>{key}</button>
+  <button type="button" {@attach type(key)}>{key}</button>
 {/snippet}
 
 <div class="keys" role="group" aria-label={t('keys.name')}>
   {@render digit('1')}{@render digit('2')}{@render digit('3')}
-  <button type="button" class="fn" aria-label={t(DELETE[calc.deletes])} {@attach press(() => run(() => calc.delete()))}>
+  <button type="button" class="fn" aria-label={t(DELETE[calc.deletes])} {@attach tap(() => calc.delete())}>
     <svg width="26" height="22" aria-hidden="true"><path d="M9 4h14v14H9l-7-7zM13 8.5l5 5M18 8.5l-5 5" /></svg>
   </button>
   {@render digit('4')}{@render digit('5')}{@render digit('6')}
@@ -41,21 +42,21 @@
     class="fn"
     aria-label={t('keys.unit')}
     aria-disabled={!line}
-    {@attach press(() => run(() => calc.toggleUnit()))}
+    {@attach tap(() => calc.toggleUnit())}
   >
     <span class={{ on: unit === 'percent' }}>%</span> /
     <span class={{ on: unit === 'amount', unready: !calc.ready }}>{symbol(calc.currency, calc.locale)}</span>
   </button>
   {@render digit('7')}{@render digit('8')}{@render digit('9')}
-  <button type="button" class="fn" {@attach press(() => run(() => calc.next()))}>{t('keys.next')}</button>
+  <button type="button" class="fn" {@attach tap(() => calc.next())}>{t('keys.next')}</button>
   <button
     type="button"
     class={{ none: !dot }}
     aria-label={t('keys.decimal')}
     disabled={!dot}
-    {@attach press(type('.'))}
+    {@attach type('.')}
     ><span class={{ unready: !calc.ready }}>{decimalSeparator(calc.locale)}</span></button
   >
   {@render digit('0')}{@render digit('00')}
-  <button type="button" class="fn" {@attach press(() => run(() => calc.newReceipt()))}>{t('keys.new')}</button>
+  <button type="button" class="fn" {@attach tap(() => calc.newReceipt())}>{t('keys.new')}</button>
 </div>

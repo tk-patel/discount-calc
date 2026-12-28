@@ -16,9 +16,13 @@ import Page from '../layouts/Page.astro';
     on the receipt and type the new value.
   </p>
   <ul>
-    <li><strong>+ Discount</strong> adds another discount. Use % / $ to take off an amount.</li>
+    <li><strong>+ Discount</strong> adds another discount. The <strong>% / $</strong> key switches it to
+      an amount of money, shown with your own currency sign.</li>
     <li><strong>+ Deal</strong> is for offers such as buy one, get one, or 2 for a set price.</li>
-    <li><strong>+ Tax</strong> adds a tax rate.</li>
+    <li>
+      <strong>+ Tax</strong> adds a tax rate. Where prices already include tax, the receipt shows it
+      without you asking.
+    </li>
     <li>
       <strong>New</strong> clears the price, discounts and deal, and keeps your country and tax. You
       can undo it for a few seconds.
@@ -38,9 +42,9 @@ import Page from '../layouts/Page.astro';
 
   <h2>Tax rates</h2>
   <p>
-    A tax rate that the calculator fills in for your country is only a starting point. Rates change,
-    and some goods have a lower rate. You can always edit it. In some places there is no single rate
-    to fill in, so type the one from a recent receipt.
+    A tax rate that the calculator fills in for your country or province is only a starting point.
+    Rates change, and some goods have a lower rate. You can always edit it. Where no rate is filled
+    in, as in the United States, type the one from a recent receipt.
   </p>
 
   <h2>Working backwards</h2>
@@ -55,8 +59,8 @@ import Page from '../layouts/Page.astro';
     </li>
   </ul>
   <p>
-    Some totals cannot be reached with a price in whole cents. The calculator then shows the nearest
-    price, marked ≈.
+    Find % off is offered when there is a price, no deal and no more than one discount. Some totals
+    cannot be reached exactly. The calculator then shows the nearest answer, marked ≈.
   </p>
 
   <h2>Using a keyboard</h2>
@@ -64,11 +68,11 @@ import Page from '../layouts/Page.astro';
     <li>Type digits, and <kbd>.</kbd> or <kbd>,</kbd> for decimals.</li>
     <li><kbd>%</kbd> switches a discount between percent and amount.</li>
     <li><kbd>Tab</kbd> moves between controls. <kbd>Enter</kbd> goes to the next line.</li>
-    <li><kbd>Backspace</kbd> deletes. <kbd>Esc</kbd> closes a panel.</li>
+    <li><kbd>Backspace</kbd> deletes. <kbd>Esc</kbd> closes a panel or the deal lines.</li>
     <li>You can paste a price such as $1,299.00 or 1.299,00 €.</li>
   </ul>
 
-  <h2>Adding it to your phone</h2>
+  <h2 id="install">Adding it to your phone</h2>
   <ul>
     <li>
       <strong>iPhone or iPad:</strong> open the calculator in Safari, tap Share, then Add to Home

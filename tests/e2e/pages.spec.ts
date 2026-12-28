@@ -57,8 +57,14 @@ for (const path of pages) {
         );
       expect(await overflow()).toBeLessThanOrEqual(0);
 
-      const small = await page.$$eval('main :is(p, li, dt, dd, figcaption, a)', (elements) =>
-        elements.filter((element) => parseFloat(getComputedStyle(element).fontSize) < 16).length,
+      const small = await page.$$eval(
+        'main :is(p, li, dt, dd, figcaption, a)',
+        (elements) =>
+          // The embedded calculator keeps its own sizes; it isn't the article's text.
+          elements.filter(
+            (element) =>
+              !element.closest('.app') && parseFloat(getComputedStyle(element).fontSize) < 16,
+          ).length,
       );
       expect(small).toBe(0);
 

@@ -1,5 +1,5 @@
-<!-- A value on the receipt: a real input, sized by a hidden copy of its text. The element around
-     it carries the look (.sel, .typing, .found). -->
+<!-- A value on the receipt: its text, with a real input over it (see base.css). The element
+     around it carries the look (.sel, .typing, .found). -->
 <script lang="ts">
   import type { Calculator, FieldId } from '../state/calculator.svelte';
 

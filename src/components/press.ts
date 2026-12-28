@@ -1,8 +1,9 @@
 // Keys act the moment a finger lands, so two thumbs or a slide can't drop a digit, and they never
 // take focus from the value being edited. Keyboards and screen readers still arrive as clicks.
+// Without `early`, every press arrives as a click.
 import type { Attachment } from 'svelte/attachments';
 
-export const press = (act: () => void): Attachment<HTMLButtonElement> => (node) => {
+export const press = (act: () => void, early = true): Attachment<HTMLButtonElement> => (node) => {
   /** Presses already done on pointerdown whose click is still to come. */
   let done = 0;
   let touched = 0;
@@ -34,7 +35,8 @@ export const press = (act: () => void): Attachment<HTMLButtonElement> => (node) 
   const hold = (event: Event) => event.preventDefault();
 
   const listeners = {
-    pointerdown: down,
+    // Not inside an article: a swipe that starts on a key must scroll, not type.
+    ...(early && { pointerdown: down }),
     pointerup: up,
     pointerleave: () => node.classList.remove('pressed'),
     pointercancel: cancel,

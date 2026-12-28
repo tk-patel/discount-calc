@@ -32,6 +32,9 @@
   }
 
   function keys(event: KeyboardEvent) {
+    // In an article the sheet only has the keys while focus is in that calculator.
+    const app = sheet.closest('.app[role="group"]');
+    if (app && !app.contains(event.target as Node)) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       leave();

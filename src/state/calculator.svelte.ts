@@ -22,6 +22,8 @@ import {
   type ReverseInput,
   type TypedLimits,
 } from '../engine';
+// From its own module: the barrel would not let it be shaken free.
+import { canFindPercentOff } from '../engine/reverse';
 import {
   countryFor,
   currencyOf,
@@ -108,6 +110,13 @@ export class Calculator {
   sheet = $state.raw<SheetName | null>(null);
   cleared = $state.raw(false);
   badPaste = $state.raw(false);
+  /** A sheet was asked for and couldn't be fetched. */
+  sheetFailed = $state.raw(false);
+
+  /** Inside an article: nothing is read from the device, written to it or put in the address. */
+  readonly embedded: boolean;
+  /** The tax an embedded example came with, so "+ Tax" can bring the same kind back. */
+  #linkTax: TaxMode | null = null;
 
   #nextId = 1;
   #saved: { receipt: Receipt; active: FieldId } | null = null;
@@ -119,6 +128,19 @@ export class Calculator {
     visits: 0,
     installHintShown: false,
   };
+
+  /** With a link, the embedded form, filled from the start. */
+  constructor(link?: string) {
+    this.embedded = link !== undefined;
+    if (link === undefined) return;
+    this.openLink(`#${link}`);
+    this.#linkTax = this.taxMode === 'off' ? null : this.taxMode;
+    this.ready = true;
+  }
+
+  #store(): void {
+    if (!this.embedded) savePreferences(this.#prefs);
+  }
 
   // ---------------------------------------------------------------- derived
 
@@ -149,11 +171,14 @@ export class Calculator {
     },
   });
 
-  /** Without the empty "+ Discount" lines. */
-  #filled = $derived(this.discounts.filter((d) => d.raw !== '').length);
-
-  /** Offered with a price, no deal and at most one discount (the engine's canFindPercentOff). */
-  canFindPercent = $derived(this.typed.price > 0n && this.deal === null && this.#filled <= 1);
+  /** The engine's rule, not counting the empty "+ Discount" lines; and there has to be a price. */
+  canFindPercent = $derived(
+    this.typed.price > 0n &&
+      canFindPercentOff({
+        ...this.typed,
+        discounts: this.typed.discounts.filter((_, i) => this.discounts[i]!.raw !== ''),
+      }),
+  );
   /** With everything free, no price can be worked out. */
   canFindPrice = $derived.by(() => {
     const result = findOriginalPrice(0n, this.#reverseInput(), this.decimals);
@@ -181,7 +206,7 @@ export class Calculator {
     this.locale = safeLocale(languages);
     this.#prefs = loadPreferences();
     this.#prefs.visits += 1;
-    savePreferences(this.#prefs);
+    this.#store();
 
     const here = this.#here(languages, timeZone);
     if (!this.openLink(hash, here)) {
@@ -265,6 +290,7 @@ export class Calculator {
 
   /** Keeps the receipt for an hour, as it reads on screen. */
   save(): void {
+    if (this.embedded) return;
     const input = this.input;
     const nothing = !input.price && !input.deal && !input.discounts.some((d) => d.value);
     if (nothing) {
@@ -527,6 +553,7 @@ export class Calculator {
     clearTimeout(this.#timer);
     this.cleared = false;
     this.badPaste = false;
+    this.sheetFailed = false;
   }
 
   /** Pasted text goes into the line being edited. */
@@ -570,7 +597,7 @@ export class Calculator {
       return;
     }
     this.taxRate ||= this.#prefs.taxByCountry[this.country]?.rate || defaultTax(this.country).rate;
-    this.#showTax(modeToAdd(this.country));
+    this.#showTax(this.#linkTax ?? modeToAdd(this.country));
   }
 
   #showTax(mode: TaxMode): void {
@@ -595,7 +622,7 @@ export class Calculator {
 
   #rememberTax(): void {
     this.#prefs.taxByCountry[this.country] = { mode: this.taxMode, rate: this.taxRate };
-    savePreferences(this.#prefs);
+    this.#store();
   }
 
   // ---------------------------------------------------------------- country
@@ -608,7 +635,7 @@ export class Calculator {
     const before = this.decimals;
     const changed = country !== this.country;
     this.#prefs.country = country;
-    savePreferences(this.#prefs);
+    this.#store();
     if (changed) this.#enter(country, currency);
     else this.currency = currency;
     this.#refit(before, decimals(currency));
@@ -790,7 +817,7 @@ export class Calculator {
 
   hintSeen(): void {
     this.#prefs.installHintShown = true;
-    savePreferences(this.#prefs);
+    this.#store();
   }
 }
 

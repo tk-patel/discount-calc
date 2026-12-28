@@ -19,7 +19,7 @@
     local("Roboto-Bold"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"),
     local("DejaVu Sans Mono Bold"), local("Noto Sans Bold"), local("Arial Bold"), local("Arial-BoldMT");
   font-weight: 400 700;
-  size-adjust: 96%;
+  size-adjust: 88%;
   unicode-range: U+20A9;
 }
 @font-face {
@@ -30,17 +30,17 @@
   size-adjust: 110%;
   unicode-range: U+09F2-09F3;
 }
-:root {
+/* Above tokens.css whichever order the two are loaded in. */
+html:root {
   --font: "Martian Mono", "Money Signs", ui-monospace, "SF Mono", "Roboto Mono", monospace;
 }
 
-body {
+/* The calculator page only: articles keep their own scrolling. */
+body:has(> #calculator) {
   overflow-x: hidden;
 }
 
-/* --zoom is the receipt's text size over the 16px an input needs so iOS doesn't zoom in. */
 .app {
-  --zoom: 0.875;
   touch-action: manipulation;
 }
 .app [hidden] {
@@ -58,55 +58,37 @@ body {
   visibility: hidden;
 }
 
-/* A value: a hidden copy of the text takes the room, the input lies over it. */
+/* A value is ordinary text, so it sits on the line's baseline and nothing clips it. The real
+   input lies over it, unseen: it takes focus, typing and paste, and is what screen readers read. */
 .app .box {
   position: relative;
   display: inline-block;
 }
 .app .sizer {
   white-space: pre;
-  visibility: hidden;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .app input.value {
   position: absolute;
   /* Anchored at the end: a short value's 24px reaches back into the line, never off the paper. */
   right: 0;
-  text-align: right;
-  /* The last half pixel lines the input's text up with the text around it. */
-  top: calc(50% - 22px / var(--zoom) - 0.25px);
-  width: calc(max(100%, 24px) / var(--zoom));
-  height: calc(44px / var(--zoom));
+  top: calc(50% - 22px);
+  width: max(100%, 24px);
+  height: 44px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  outline: 0;
-  background: none;
-  color: inherit;
-  caret-color: transparent;
+  opacity: 0;
   direction: ltr;
-  font: inherit;
+  /* Under 16px, iOS zooms in on focus. */
   font-size: 16px;
-  font-stretch: inherit;
-  letter-spacing: inherit;
-  font-variant-numeric: inherit;
-  transform: scale(var(--zoom));
-  transform-origin: 100% 50%;
   cursor: pointer;
 }
-.app input.value::selection {
-  background: none;
-}
-/* The total is large enough to need no scaling. */
 .app .pay input.value {
   top: 0;
-  /* Negative letter spacing leaves the last digit's ink outside its box. */
-  right: -0.1em;
-  width: calc(100% + 0.2em);
-  padding-right: 0.1em;
+  width: 100%;
   height: 100%;
-  transform: none;
-  font-size: inherit;
 }
 /* The ring shows for keyboards; for fingers the block and the underline already say where. */
 .app[data-kb] :has(> .box > input:focus) {
@@ -219,15 +201,7 @@ body {
     min-height: 44px;
   }
 }
-@container app (max-width: 350px) {
-  .till {
-    --zoom: 0.8125;
-  }
-}
 @container app (min-height: 740px) {
-  .till {
-    --zoom: 0.9375;
-  }
   .app .modes {
     min-height: 54px;
   }

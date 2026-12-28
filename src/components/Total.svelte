@@ -1,5 +1,6 @@
 <!-- "You pay" and the line under it: savings, a hint, a plain explanation or Undo. -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { formatPercent } from '../engine';
   import { t } from '../i18n';
   import type { Calculator } from '../state/calculator.svelte';
@@ -28,6 +29,7 @@
   const under = $derived.by((): Under => {
     const { found, result, input } = calc;
     if (calc.cleared) return { cleared: true };
+    if (calc.sheetFailed) return { note: t('hint.sheetFailed'), strong: true };
     if (calc.badPaste) return { note: t('hint.paste'), strong: true };
     if (found?.kind === 'tooHigh') return { note: t('hint.tooHigh'), strong: true };
     if (found?.kind === 'impossible') {
@@ -65,13 +67,16 @@
 
   // Screen readers hear the result once typing stops, not every digit.
   let spoken = $state.raw('');
+  // An example in an article says nothing until it has been changed.
+  let quiet = untrack(() => (calc.embedded ? cash(calc.pay) : null));
   $effect(() => {
     const pay = cash(calc.pay);
     const saved = calc.result.saved > 0n && !calc.found;
     const sentence = saved
       ? t('total.spokenSaved', { pay, amount: cash(calc.result.saved), percent })
       : t('total.spoken', { pay });
-    if (!calc.ready) return;
+    if (!calc.ready || pay === quiet) return;
+    quiet = null;
     const timer = setTimeout(() => (spoken = calc.input.price || calc.pay ? sentence : ''), 600);
     return () => clearTimeout(timer);
   });

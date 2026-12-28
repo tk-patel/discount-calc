@@ -46,6 +46,7 @@
   "hint.freeAll": "With 100% off, the original price can’t be found",
   "hint.unreachable": "No price that high can be entered",
   "hint.paste": "That isn’t a number we can read",
+  "hint.sheetFailed": "That didn’t open. Check your connection and tap again.",
 
   "field.price": "Price",
   "field.discountPercent": "Discount {number}, percent",
@@ -131,6 +132,8 @@
   "share.taxIncluded": "Incl. tax {value}",
   "share.deal": "Deal",
   "share.pay": "You pay",
+
+  "embed.name": "Calculator, filled with the example",
 
   "install.text": "Keep this on your Home Screen? It works without signal.",
   "install.show": "Show me how",

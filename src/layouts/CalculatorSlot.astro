@@ -1,15 +1,47 @@
 ---
-// Where a pre-filled calculator can be embedded later: replace the contents of the
-// div and keep the props. For now it links to the calculator with the same values.
+// A pre-filled calculator in an article. With `embed` its room is kept from 600px wide and it is
+// drawn there when scrolled near; on phones, and without `embed`, a link opens the calculator with
+// the same values. It never reads or writes anything on the device (see Calculator.svelte).
+import '../components/styles/app.css';
+import '../components/styles/receipt.css';
+import '../components/styles/total.css';
+import '../components/styles/controls.css';
+import '../components/styles/sheet.css';
+import '../components/styles/sizes.css';
+import '../styles/base.css';
+import '../components/styles/embed.css';
+
 interface Props {
   /** Share-link data in the PLAN.md section 7 format, without the leading "#". */
   hash: string;
   label?: string;
+  embed?: boolean;
 }
 
-const { hash, label = 'Open this in the calculator' } = Astro.props;
+const { hash, label = 'Open this in the calculator', embed = false } = Astro.props;
 ---
 
-<div class="calculator-slot" data-calculator-slot data-hash={hash}>
+<div
+  class:list={['calculator-slot', { embedded: embed }]}
+  data-calculator-slot
+  data-hash={hash}
+>
+  {embed && <div class="embed" data-embed={hash} />}
   <a href={`/#${hash}`}>{label}</a>
 </div>
+
+<script>
+  // Nothing is fetched until a calculator is near the screen. On phones they are not displayed,
+  // so they never are.
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        seen.unobserve(target);
+        void import('../components/embed').then(({ start }) => start(target as HTMLElement));
+      }
+    },
+    { rootMargin: '300px' },
+  );
+  document.querySelectorAll('[data-embed]').forEach((box) => seen.observe(box));
+</script>

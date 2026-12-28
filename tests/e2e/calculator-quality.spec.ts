@@ -78,6 +78,120 @@ for (const [width, height] of [
   });
 }
 
+/** Width in device pixels of what is painted in a clip, against the colour of its corner. */
+async function inkWidth(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+  const png = (await page.screenshot({ clip, caret: 'initial' })).toString('base64');
+  const blank = await page.context().newPage();
+  const width = await blank.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    let left = image.width;
+    let right = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const far = [0, 1, 2].reduce((sum, c) => sum + Math.abs(pixels[i + c]! - pixels[c]!), 0);
+      if (far < 180) continue;
+      const x = (i / 4) % image.width;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+    }
+    return right - left;
+  }, png);
+  await blank.close();
+  return width;
+}
+
+/** The total must paint as wide as the same text in the same type with nothing around it. */
+async function totalIsWhole(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const b = page.locator('.pay b');
+  const { box, selected, size } = await b.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return {
+      box: { x: r.x, y: r.y, width: r.width, height: r.height },
+      selected: el.classList.contains('sel'),
+      size: parseFloat(style.fontSize),
+    };
+  });
+  // A selected total is its own dark block; otherwise look a little beyond the element.
+  const beside = selected ? -1 : size * 0.12;
+  const painted = await inkWidth(page, {
+    x: box.x - beside,
+    y: box.y,
+    width: Math.min(box.width + 2 * beside, page.viewportSize()!.width - box.x + beside),
+    height: box.height,
+  });
+  const free = await b.evaluate((el) => {
+    const copy = document.createElement('span');
+    copy.id = 'reference';
+    copy.textContent = el.querySelector('.sizer')!.textContent;
+    const from = getComputedStyle(el);
+    for (const name of ['font', 'fontStretch', 'letterSpacing', 'direction'] as const) {
+      copy.style[name] = from[name];
+    }
+    copy.style.cssText += ';position:fixed;left:0;top:0;z-index:99;white-space:pre;direction:ltr;padding:0 24px;background:#fff;color:#000';
+    el.closest('.app')!.append(copy);
+    const r = copy.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  });
+  const whole = await inkWidth(page, free);
+  await page.evaluate(() => document.getElementById('reference')!.remove());
+  expect(Math.abs(painted - whole), `painted ${painted}px of ${whole}px`).toBeLessThanOrEqual(2);
+}
+
+for (const scale of [2, 3]) {
+  test.describe(`at ${scale}x`, () => {
+    // WebKit reports the stylesheet Playwright adds to take a screenshot, so no policy here.
+    test.use({ deviceScaleFactor: scale, viewport: { width: 375, height: 667 }, bypassCSP: true });
+
+    test('the total’s last digit is not clipped, in any look', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const path of ['/', TWO, ONE, '/#v=1&c=USD&p=999999999.99']) {
+        await page.goto('about:blank');
+        await open(page, path);
+        await totalIsWhole(page);
+      }
+      await page.getByRole('textbox', { name: 'You pay' }).click();
+      await expect(page.locator('.pay b.sel')).toBeVisible();
+      await totalIsWhole(page);
+      await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+      await totalIsWhole(page);
+    });
+
+    test('values share the baseline of the words beside them', async ({ page }) => {
+      for (const height of [667, 844]) {
+        await page.setViewportSize({ width: 390, height });
+        await page.goto('about:blank');
+        await open(page, TWO);
+        const spread = await page.evaluate(() =>
+          [...document.querySelectorAll('.lines .row > span:first-child')].map((cell) => {
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            const bottoms: number[] = [];
+            const range = document.createRange();
+            while (walker.nextNode()) {
+              if (!walker.currentNode.textContent!.trim()) continue;
+              range.selectNodeContents(walker.currentNode);
+              bottoms.push(range.getBoundingClientRect().bottom);
+            }
+            return Math.max(...bottoms) - Math.min(...bottoms);
+          }),
+        );
+        expect(spread.length).toBeGreaterThan(3);
+        for (const gap of spread) expect(gap).toBeLessThan(0.1);
+        // What is seen is that text; the input over it paints nothing.
+        for (const input of await page.locator('.lines input.value').all()) {
+          await expect(input).toHaveCSS('opacity', '0');
+        }
+      }
+    });
+  });
+}
+
 test('the longest total stays on one line at 320', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page, '/#v=1&c=USD&p=999999999.99');

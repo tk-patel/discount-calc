@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { formatPercent, typedValue } from '../engine';
   import { t } from '../i18n';
   import type { Calculator } from '../state/calculator.svelte';
@@ -21,6 +22,26 @@
     }
     const chip = strip.querySelector('button')!;
     strip.scrollLeft = getComputedStyle(strip).direction === 'rtl' ? -chip.offsetWidth : chip.offsetWidth;
+  });
+
+  // The pressed chip is brought into the strip when a line is selected or a chip becomes pressed,
+  // but not while its number is being typed.
+  let line: string | undefined;
+  $effect(() => {
+    const percent = on;
+    const active = calc.active;
+    if (!mounted) return;
+    const selected = active !== line;
+    line = active;
+    if (percent < 0n || (!selected && untrack(() => calc.entry) === 'typing')) return;
+    const chip = strip.querySelector('.on');
+    if (!chip) return;
+    const box = chip.getBoundingClientRect();
+    const view = strip.getBoundingClientRect();
+    const by = Math.min(0, box.left - view.left) || Math.max(0, box.right - view.right);
+    // Only the strip moves: scrollIntoView could move the page too.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (by) strip.scrollBy({ left: by, behavior: still ? 'instant' : 'smooth' });
   });
 </script>
 

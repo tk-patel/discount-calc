@@ -1,6 +1,6 @@
 <!-- The whole screen: bar, paper, slot, the strip for the line being edited, keys and sheets. -->
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { t } from '../i18n';
   import { Calculator } from '../state/calculator.svelte';
   import { watchOnline } from '../state/offline';
@@ -14,20 +14,40 @@
   import TopBar from './TopBar.svelte';
   import Total from './Total.svelte';
 
-  const { feedback }: { feedback: string | null } = $props();
-  const calc = new Calculator();
+  interface Props {
+    feedback: string | null;
+    /** Share-link data, for the calculator embedded in an article. */
+    embed?: string;
+  }
+  const { feedback, embed }: Props = $props();
+  const calc = new Calculator(untrack(() => embed));
 
   // Sheets are fetched at the first touch or key, so they cost nothing on arrival.
   let Sheets = $state.raw<typeof import('./Sheets.svelte').default | null>(null);
   let loading = false;
+  let failures = 0;
+  const fetchSheets = () => import('./Sheets.svelte');
   function loadSheets() {
-    if (loading) return;
+    if (loading || Sheets) return;
     loading = true;
-    import('./Sheets.svelte').then(
-      (module) => (Sheets = module.default),
+    // Browsers remember a failed import for that address, so a retry asks under a new one, read
+    // from the built form of the import above.
+    const file = failures ? /["'`]\.\/(Sheets[^"'`]*\.js)/.exec(String(fetchSheets))?.[1] : null;
+    const here = import.meta.url;
+    const request: ReturnType<typeof fetchSheets> = file
+      ? // Kept apart from import.meta.url, or the bundler takes this for a list of asset files.
+        import(/* @vite-ignore */ new URL(file + '?retry=' + failures, here).href)
+      : fetchSheets();
+    request.then(
+      (module) => {
+        Sheets = module.default;
+        calc.sheetFailed = false;
+      },
       () => {
         // Without them the calculator stays as it is, rather than making way for nothing.
         loading = false;
+        failures += 1;
+        if (calc.sheet) calc.sheetFailed = true;
         calc.sheet = null;
       },
     );
@@ -58,7 +78,7 @@
 
   function install() {
     if (offer) void offer.prompt();
-    else location.assign('/help/');
+    else location.assign('/help/#install');
     offer = null;
   }
   function dismissHint() {
@@ -66,7 +86,11 @@
     hint = false;
   }
 
+  /** In an article, keys, paste and taps elsewhere on the page are not ours. */
+  const elsewhere = (event: Event) => calc.embedded && !app.contains(event.target as Node);
+
   function keydown(event: KeyboardEvent) {
+    if (elsewhere(event)) return;
     if (event.key === 'Tab') app.dataset.kb = '';
     loadSheets();
     if (event.ctrlKey || event.metaKey || event.altKey || calc.sheet) return;
@@ -93,12 +117,21 @@
 
   function paste(event: ClipboardEvent) {
     const target = event.target as HTMLElement;
-    if (calc.sheet || target.closest?.('textarea, input:not(.value)')) return;
+    if (elsewhere(event) || calc.sheet || target.closest?.('textarea, input:not(.value)')) return;
     event.preventDefault();
     calc.paste(event.clipboardData?.getData('text') ?? '');
   }
 
+  /** What any copy of the calculator needs once it is in the browser. */
+  function ready() {
+    // The rest is fetched once the browser has nothing better to do.
+    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+    idle(() => loadSheets());
+    app.dataset.ready = '';
+  }
+
   onMount(() => {
+    if (calc.embedded) return ready();
     readPlaces();
     // Applied links leave the address, so reloading doesn't undo later edits.
     const clearHash = () => {
@@ -122,12 +155,7 @@
     addEventListener('hashchange', openLink);
     addEventListener('beforeinstallprompt', offered);
     const stop = watchOnline((now) => (online = now));
-    // The rest is fetched once the browser has nothing better to do.
-    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
-    idle(() => {
-      loadSheets();
-    });
-    app.dataset.ready = '';
+    ready();
     return () => {
       removeEventListener('hashchange', openLink);
       removeEventListener('beforeinstallprompt', offered);
@@ -150,16 +178,23 @@
 <svelte:window
   onkeydown={keydown}
   onpaste={paste}
-  onpointerdown={() => {
+  onpointerdown={(event) => {
+    if (elsewhere(event)) return;
     delete app.dataset.kb;
     loadSheets();
   }}
 />
 
-<main class="app" bind:this={app}>
-  <h1 class="hidden">{t('app.name')}</h1>
+<!-- In an article it is a labelled group: the page has its own main and h1. -->
+<div
+  class="app"
+  role={calc.embedded ? 'group' : 'main'}
+  aria-label={calc.embedded ? t('embed.name') : undefined}
+  bind:this={app}
+>
+  {#if !calc.embedded}<h1 class="hidden">{t('app.name')}</h1>{/if}
   <div class="till">
-    <TopBar {calc} {online} />
+    {#if !calc.embedded}<TopBar {calc} {online} />{/if}
     <div class="feed" hidden={sheetUp}>
       {#if hint}<InstallHint onshow={install} ondismiss={dismissHint} />{/if}
       {#key calc.generation}
@@ -215,4 +250,4 @@
       <Sheets {calc} {feedback} install={installed ? null : install} />
     {/if}
   </div>
-</main>
+</div>
