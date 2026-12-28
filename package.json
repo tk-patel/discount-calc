@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/check-data.mjs && astro build",
+    "check:data": "node scripts/check-data.mjs",
     "preview": "astro preview",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint . --max-warnings 0",
