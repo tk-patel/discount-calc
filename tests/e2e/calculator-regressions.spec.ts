@@ -307,18 +307,56 @@ test('the largest amounts fit 320px', async ({ page }) => {
     const box = (await value.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(320);
   }
-  const price = (await page.locator('.lines .row >> nth=0').locator('.times').boundingBox())!;
-  const sum = (await page.locator('.lines .row >> nth=0').locator('> span').last().boundingBox())!;
-  expect(price.x + price.width).toBeLessThanOrEqual(sum.x);
-  // All of "× 999" is clear of the sum beside it.
-  const gap = await page.locator('.times button').evaluate((button) => {
-    const text = document.createRange();
-    text.selectNodeContents(button);
-    const amount = button.closest('.row')!.querySelector(':scope > span:last-child')!;
-    return amount.getBoundingClientRect().left - text.getBoundingClientRect().right;
-  });
-  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(await collisions(page)).toEqual([]);
 });
+
+// Other systems draw the same font wider (Linux rounds each glyph up), so nothing may count on it.
+for (const extra of [0, 0.5, 1]) {
+  test(`huge amounts never collide, glyphs ${extra}px wider`, async ({ page }) => {
+    await open(page, '/#v=1&c=USD&p=999999999.99&q=999&t=100a');
+    await page.evaluate((px) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(`.app .row.long, .app .total.long .pay { letter-spacing: ${px}px; }
+        .app .total.long .pay b { letter-spacing: calc(-0.05em + ${px}px); }`);
+      document.adoptedStyleSheets = [sheet];
+    }, extra);
+    for (const width of [320, 360, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 700 });
+      expect(await collisions(page), `${width}px`).toEqual([]);
+    }
+  });
+}
+
+/** Which of the price line's and the total's pieces of text overlap, or leave the screen. */
+function collisions(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    const groups = [
+      ['.lines .row .sizer', '.times button', '.lines .row > span:last-child'],
+      ['.pay > span', '.pay small', '.pay b'],
+    ];
+    for (const group of groups) {
+      const boxes = group.map((selector) => {
+        const range = document.createRange();
+        const element = document.querySelector(selector)!;
+        // The label alone: the "each" line under or beside it is checked on its own.
+        range.selectNodeContents(selector === '.pay > span' ? element.firstChild! : element);
+        // The total's own box: its digits' text boxes are taller than its line of them.
+        const box = selector === '.pay b' ? element : range;
+        return { selector, box: box.getBoundingClientRect() };
+      });
+      boxes.forEach(({ selector, box }, i) => {
+        if (box.left < 0 || box.right > innerWidth) found.push(`${selector} off screen`);
+        for (const other of boxes.slice(i + 1)) {
+          const x = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+          const y = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+          if (x > 0.5 && y > 0.5) found.push(`${selector} over ${other.selector}`);
+        }
+      });
+    }
+    return found;
+  });
+}
 
 test('the focus ring shows on a chip that is already pressed', async ({ page }) => {
   await open(page, '/#v=1&c=USD&p=80&d=30p');

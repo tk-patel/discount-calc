@@ -21,8 +21,7 @@
   .hint { display: none; }
 }
 @container app (max-width: 350px) {
-  .row.long, .app .row.long { font-size: 11px; gap: 4px; justify-content: space-between; }
-  .row.long > i { display: none; }
+  .row.long, .app .row.long { font-size: 11px; gap: 4px; }
   .till { --gutter: 8px; --pad: 12px; --text: 13px; font-size: 13px; }
   .adds { gap: 9px; }
   .app .bar button { padding: 0 6px; }

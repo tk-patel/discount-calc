@@ -14,6 +14,12 @@
 .row > span:first-child > span { flex: none; }
 .row > i { flex: 1 1 12px; border-bottom: 2px dotted var(--dots); transform: translateY(4px); }
 .row > span:last-child { flex: none; }
+/* Huge amounts: nothing here counts on a glyph's width. If the sum doesn't fit beside the price,
+   it takes a line of its own. */
+.app .row.long { flex-wrap: wrap; height: auto; min-height: var(--line); }
+.row.long > i { display: none; }
+.row.long > span:last-child { margin-inline-start: auto; }
+.app .row.long .times button { margin-inline-end: 0; }
 .row.quiet { color: var(--ink-soft); }
 .row.sub > span:first-child { height: 22px; line-height: 22px; }
 .app .row.sub { height: 22px; margin-top: -5px; color: var(--ink-soft); }
