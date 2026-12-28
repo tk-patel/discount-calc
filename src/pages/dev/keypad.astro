@@ -1,0 +1,90 @@
+---
+// Throwaway spike for PROGRESS 0.2-0.5 (testing on real phones).
+// To remove: delete src/pages/dev/ and tests/e2e/keypad.spec.ts.
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0'];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Keypad test</title>
+  </head>
+  <body>
+    <main>
+      <div class="fields">
+        <h1>Keypad test</h1>
+        <label for="first">First value</label>
+        <input id="first" type="text" inputmode="none" autocomplete="off" />
+        <label for="second">Second value</label>
+        <input id="second" type="text" inputmode="none" autocomplete="off" />
+      </div>
+      <div class="keys">
+        {keys.map((key) => <button type="button" data-key={key}>{key}</button>)}
+        <button type="button" data-delete aria-label="Delete">⌫</button>
+      </div>
+    </main>
+  </body>
+</html>
+
+<script>
+  const inputs = document.querySelectorAll('input');
+  let target = inputs[0];
+  inputs.forEach((input) => input.addEventListener('focus', () => (target = input)));
+
+  document.querySelectorAll('.keys button').forEach((button) => {
+    // Cancelling mousedown keeps focus (and the caret) in the field, for taps too.
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', () => {
+      if (!target) return;
+      let start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? start;
+      const key = button.getAttribute('data-key') ?? '';
+      if (!key && start === end) start = Math.max(0, start - 1);
+      target.setRangeText(key, start, end, 'end');
+    });
+  });
+</script>
+
+<style>
+  :global(body) {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+  }
+  main {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  .fields {
+    flex: 1;
+  }
+  label,
+  input {
+    display: block;
+  }
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-block: 4px 12px;
+    padding: 10px;
+    font-size: 20px;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    direction: ltr;
+  }
+  button {
+    height: 56px;
+    font-size: 22px;
+    touch-action: manipulation;
+  }
+</style>

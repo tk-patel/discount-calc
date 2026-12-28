@@ -1,0 +1,85 @@
+/* Till receipt: design tokens. The only place colours, sizes and timings are defined.
+   Theme follows the system. data-theme="light|dark" on any element forces one. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --around: #141c4d;      /* page behind the till, tablet and desktop only */
+  --till: #22307a;        /* the machine */
+  --key: #31418f;         /* number keys */
+  --key-edge: #141c4d;    /* bottom edge of keys, and the paper slot */
+  --key-press: #26347f;
+  --on-till: #ffffff;     /* text on the machine */
+  --on-till-soft: #c9d2ff;/* quieter text on the machine */
+  --paper: #ffffff;
+  --ink: #1b2560;         /* text on paper */
+  --ink-soft: #566097;    /* quieter text on paper */
+  --dots: #b9bed8;        /* dotted leaders and dividers, decoration only */
+  --pick: #ffffff;        /* selected chip or switch */
+  --on-pick: #1b2560;
+  --save: #d3f24b;        /* SAVINGS ONLY. Never use this for anything else */
+  --on-save: #1a2205;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --around: #000000;
+  --till: #090c1d;
+  --key: #161b36;
+  --key-edge: #000000;
+  --key-press: #0f1329;
+  --on-till: #ffffff;
+  --on-till-soft: #a3aedd;
+  --paper: #252c50;
+  --ink: #e9edff;
+  --ink-soft: #aab4e0;
+  --dots: #59628f;
+  --pick: #ffffff;
+  --on-pick: #1b2560;
+  --save: #c9ea3f;
+  --on-save: #1a2205;
+}
+
+/* Same values as [data-theme="dark"]. Keep the two in step. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --around: #000000;
+    --till: #090c1d;
+    --key: #161b36;
+    --key-edge: #000000;
+    --key-press: #0f1329;
+    --on-till: #ffffff;
+    --on-till-soft: #a3aedd;
+    --paper: #252c50;
+    --ink: #e9edff;
+    --ink-soft: #aab4e0;
+    --dots: #59628f;
+    --pick: #ffffff;
+    --on-pick: #1b2560;
+    --save: #c9ea3f;
+    --on-save: #1a2205;
+  }
+}
+
+:root {
+  /* Type: one family, condensed width (75%), weights 500 / 600 / 700 */
+  --font: "Martian Mono", ui-monospace, "SF Mono", "Roboto Mono", monospace;
+  --text: 14px;           /* receipt lines */
+  --text-title: 18px;     /* sheet titles */
+  --text-key: 20px;       /* number keys */
+  --total-max: 56px;      /* You pay. Shrinks to fit, never wraps */
+
+  /* Space */
+  --gutter: 14px;         /* till edge to paper */
+  --pad: 16px;            /* paper edge to text */
+  --line: 44px;           /* receipt line, also the smallest touch target */
+  --key-h: 48px;
+  --radius: 6px;
+
+  /* Motion. All off under prefers-reduced-motion */
+  --t-press: 60ms;
+  --t-total: 120ms;       /* total changes */
+  --t-feed: 140ms;        /* paper moves out of the slot */
+  --ease: cubic-bezier(.2, .8, .3, 1);
+}

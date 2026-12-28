@@ -1,0 +1,11 @@
+/* Martian Mono, condensed (75%), weights 400-700. SIL OFL 1.1: public/fonts/OFL.txt.
+   Subset: basic Latin, Latin-1 and Western European letters, $ € £ ¥ ₽ and − × · … ≈ = ’.
+   The font has no ₹ ₩ ₺ ৳; those come from the fallback fonts in --font. */
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75%;
+  font-style: normal;
+  font-display: swap;
+}
