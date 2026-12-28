@@ -109,13 +109,17 @@ function faults(page: Page) {
       if (box && (box.width > clip!.clientWidth + 1 || (clip!.childElementCount === 1 && box.height > clip!.clientHeight + 1))) {
         found.push(`cut: ${name(row)}`);
       }
+      // A first part may take two lines of the label's height, never three.
+      if (box && clip!.childElementCount > 1 && box.height > clip!.clientHeight + 1) {
+        found.push(`first part cut: ${name(row)}`);
+      }
       if (box && clip!.childElementCount === 1 && box.height > row.getBoundingClientRect().height + 1) {
         found.push(`taller than its line: ${name(row)}`);
       }
     }
     apart([...root.querySelectorAll('.pay > span, .pay small, .pay b')]);
     apart([...root.querySelectorAll('.bar button, .adds button')]);
-    for (const el of root.querySelectorAll('.bar button, .adds button, .keys button, .modes button, .do, .save, .note, .about, h2')) {
+    for (const el of root.querySelectorAll('.bar button, .adds button, .keys button, .modes button, .do, .save, .note, .about, h2, .swap')) {
       if (el.clientHeight && el.scrollHeight > el.clientHeight + 1) found.push(`too tall: ${name(el)}`);
       if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) found.push(`too wide: ${name(el)}`);
     }
@@ -166,7 +170,7 @@ const WIDER = [0, 0.5, 1, 1.5, 2];
 
 /** The same, at every size, and again with letters drawn as other phones draw them. */
 async function fits(page: Page, what: string, code: string) {
-  for (const [width, height] of [[320, 568], [375, 667], [375, 553], [667, 375]] as const) {
+  for (const [width, height] of [[320, 568], [375, 667], [375, 553], [667, 375], [568, 320]] as const) {
     await page.setViewportSize({ width, height });
     for (const face of ['', OTHER_FACES[code] ?? '']) {
       for (const extra of WIDER) {

@@ -46,6 +46,7 @@
 
 /* Tall phones: spend the height on bigger lines, total and keys */
 @container app (min-height: 740px) {
+  .till { --row: 50px; }
   .row, .app .row { height: 50px; font-size: 15px; }
   .app .row.sub { height: 34px; }
   .app .pay { height: 68px; }
@@ -80,4 +81,10 @@
 @container app (max-height: 480px) and (min-width: 560px) and (max-width: 699px) {
   .till { --start: 66px; }
   .app .bar > div > button { padding-inline: 0; }
+  /* Tight lines, so that a button can take three of them when letters draw wide. */
+  .app .adds button { line-height: 1; }
+}
+/* The narrowest of them: three buttons need smaller words to keep them whole. */
+@container app (max-height: 480px) and (min-width: 560px) and (max-width: 599px) {
+  .app .adds:has(> button:nth-of-type(3)) { --gap: 6px; font-size: 10px; }
 }
