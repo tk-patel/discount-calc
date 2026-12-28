@@ -6,23 +6,23 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 
 | | |
 |---|---|
-| **Current phase** | Design approved. Ready to build. No app code yet. |
+| **Current phase** | 6, test and polish. Test version live at https://calc.digitalsquare.ca |
 | **Next, design (Opus)** | Nothing until 6.7, reviewing the finished build |
-| **Next, coding agent** | Task 0.1: project setup, then the phone keypad test (0.2–0.5). Phase 2 can run alongside |
-| **Waiting on you** | A real iPhone and Android phone for 0.3 and 0.4, and a hosting account for 0.7 |
+| **Next, coding agent** | Fix what the independent test finds, then 6.1, 6.2 and 6.4 |
+| **Waiting on you** | Phone model tested, a second phone (Android or iPhone), five people for 6.5, final name and domain, feedback address |
 
 ## Phases
 
 | Phase | Owner | Depends on | Status |
 |---|---|---|---|
-| 0. Prove the risky parts | Coding agent | none | Not started |
+| 0. Prove the risky parts | Coding agent | none | Works on the owner's phone; 0.3 and 0.4 need more checks |
 | 1. Design | Opus | none | **Done**, approved 2026-12-28 |
-| 2. Engine and data | Coding agent | 0.1 | Not started |
-| 3. Core screen | Coding agent | 0, 1, 2 | Not started |
-| 4. Reverse and deals | Coding agent | 3 | Not started |
-| 5. Offline and sharing | Coding agent | 3 | Not started |
-| 6. Test and polish | Both | 4, 5 | Not started |
-| 7. Launch | You + coding agent | 6 | Not started |
+| 2. Engine and data | Coding agent | 0.1 | **Done** |
+| 3. Core screen | Coding agent | 0, 1, 2 | **Done** |
+| 4. Reverse and deals | Coding agent | 3 | **Done** |
+| 5. Offline and sharing | Coding agent | 3 | Built; real-phone checks left |
+| 6. Test and polish | Both | 4, 5 | In progress |
+| 7. Launch | You + coding agent | 6 | Test version live |
 | 8. v1.1 | Both | 7 | Not started |
 
 ## How to update this file
@@ -36,13 +36,13 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 ---
 
 ## Phase 0: Prove the risky parts
-- [ ] 0.1 Set up Astro + Svelte 5 + TypeScript strict, Vitest, Playwright, linting, git
-- [ ] 0.2 Throwaway page: `inputmode="none"` fields with an on-screen keypad
-- [ ] 0.3 Test 0.2 on a **real iPhone** (Safari and Home Screen): no system keyboard, no toolbar over the keypad, paste works, VoiceOver reads the field
-- [ ] 0.4 Test 0.2 on a **real Android phone** (Chrome, TalkBack)
-- [ ] 0.5 Decide: custom keypad or fallback. Record it under Decisions
-- [ ] 0.6 CI: tests, type check, size limits (100 KB total, 40 KB JavaScript)
-- [ ] 0.7 Deploy a placeholder to a preview address (needs hosting account)
+- [x] 0.1 Set up Astro + Svelte 5 + TypeScript strict, Vitest, Playwright, linting, git `(npm run verify passes)`
+- [x] 0.2 Throwaway page: `inputmode="none"` fields with an on-screen keypad `(Playwright, Chromium and WebKit; dev only, not in the build)`
+- [ ] 0.3 Test 0.2 on a **real iPhone** (Safari and Home Screen): no system keyboard, no toolbar over the keypad, paste works, VoiceOver reads the field **Missing:** the owner reports the keypad works fine on their phone (2026-12-28, model not recorded). iPhone 17e simulator, iOS 27, Safari: no system keyboard, three taps give $56.00. Still to check: Home Screen, paste and VoiceOver on a real iPhone
+- [ ] 0.4 Test 0.2 on a **real Android phone** (Chrome, TalkBack) **Missing:** a named Android phone, and TalkBack
+- [x] 0.5 Decide: custom keypad or fallback. Record it under Decisions `(custom keypad kept)`
+- [x] 0.6 CI: tests, type check, size limits (100 KB total, 40 KB JavaScript) `(GitHub Actions; two browser tests that fail only on its Linux machines are being fixed)`
+- [x] 0.7 Deploy a placeholder to a preview address (needs hosting account) `(calc.digitalsquare.ca on Cloudflare)`
 
 ## Phase 1: Design (Opus)
 - [x] 1.1 Three directions, light and dark, showing test vector 2 `(Chromium and WebKit at 320×568, 375×553, 375×667, 390×844: no page scroll; targets ≥ 44 px; main text contrast ≥ 4.5; long totals fit. Not yet seen on a real phone)`
@@ -58,45 +58,45 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - [x] 1.11 **Owner approves the full design** `(2026-12-28)`
 
 ## Phase 2: Engine and data
-- [ ] 2.1 Tests for vectors 1–19 and R1–R5 written first, failing
-- [ ] 2.2 `money.ts`: BigInt amounts, percentages, rounding
-- [ ] 2.3 `calculate.ts`: deals, discounts, tax
-- [ ] 2.4 `reverse.ts`: exact and nearest answers
-- [ ] 2.5 `parse.ts`: typed and pasted numbers in local formats, including `1,299.00`, `1.299,00`, `1 299,00`, `1’299.00`, `1,29,999` and Arabic digits
-- [ ] 2.6 `countries.json` and `canada.json`: every listed rate checked against its tax authority, with link and date
-- [ ] 2.7 Time zone → country → currency lookup
-- [ ] 2.8 Build check for missing sources and rates older than 180 days
-- [ ] 2.9 Property tests pass, 100% branch coverage
+- [x] 2.1 Tests for vectors 1–19 and R1–R5 written first, failing `(unit tests pass)`
+- [x] 2.2 `money.ts`: BigInt amounts, percentages, rounding `(unit tests pass)`
+- [x] 2.3 `calculate.ts`: deals, discounts, tax `(unit tests pass)`
+- [x] 2.4 `reverse.ts`: exact and nearest answers `(unit tests pass)`
+- [x] 2.5 `parse.ts`: typed and pasted numbers in local formats, including `1,299.00`, `1.299,00`, `1 299,00`, `1’299.00`, `1,29,999` and Arabic digits `(unit tests pass)`
+- [x] 2.6 `countries.json` and `canada.json`: every listed rate checked against its tax authority, with link and date `(61 countries and 13 provinces; weaker sources are listed in src/data/NOTES.md)`
+- [x] 2.7 Time zone → country → currency lookup `(unit tests pass)`
+- [x] 2.8 Build check for missing sources and rates older than 180 days `(unit tests pass; runs in every build)`
+- [x] 2.9 Property tests pass, 100% branch coverage `(100% branches)`
 
 ## Phase 3: Core screen
-- [ ] 3.1 Tokens and base styles from the design
-- [ ] 3.2 Hero total, savings line, true combined %
-- [ ] 3.3 Editable receipt lines
-- [ ] 3.4 Keypad and percent chips. `8` `0` `30%` gives $56.00 in three taps
-- [ ] 3.5 Physical keyboard and paste
-- [ ] 3.6 Stacked discounts, fixed amounts, order swap
-- [ ] 3.7 Tax: added, included, off, remembered per country
-- [ ] 3.8 Country and currency picker, province picker
-- [ ] 3.9 New + Undo, restore within an hour, works with storage blocked
-- [ ] 3.10 Light and dark, reduced motion
-- [ ] 3.11 No page scroll at 375 × 553; works at 320 wide
-- [ ] 3.12 Playwright tests for the main flows in WebKit and Chromium
+- [x] 3.1 Tokens and base styles from the design `(Playwright, Chromium and WebKit)`
+- [x] 3.2 Hero total, savings line, true combined % `(Playwright, Chromium and WebKit)`
+- [x] 3.3 Editable receipt lines `(Playwright, Chromium and WebKit)`
+- [x] 3.4 Keypad and percent chips. `8` `0` `30%` gives $56.00 in three taps `(Playwright, Chromium and WebKit)`
+- [x] 3.5 Physical keyboard and paste `(Playwright, Chromium and WebKit)`
+- [x] 3.6 Stacked discounts, fixed amounts, order swap `(Playwright, Chromium and WebKit)`
+- [x] 3.7 Tax: added, included, off, remembered per country `(Playwright, Chromium and WebKit)`
+- [x] 3.8 Country and currency picker, province picker `(Playwright, Chromium and WebKit)`
+- [x] 3.9 New + Undo, restore within an hour, works with storage blocked `(Playwright, Chromium and WebKit)`
+- [x] 3.10 Light and dark, reduced motion `(Playwright, Chromium and WebKit)`
+- [x] 3.11 No page scroll at 375 × 553; works at 320 wide `(Playwright, Chromium and WebKit)`
+- [x] 3.12 Playwright tests for the main flows in WebKit and Chromium `(Playwright, Chromium and WebKit)`
 
 ## Phase 4: Reverse and deals
-- [ ] 4.1 Edit "You pay", find % off
-- [ ] 4.2 Find original price, with and without tax
-- [ ] 4.3 `≈`, "more than the original price", 100% off handled
-- [ ] 4.4 Quantity and deal presets
-- [ ] 4.5 Custom deal, per-item price, "No saving"
-- [ ] 4.6 Deal + stacked discounts + tax matches vector 17 on screen
+- [x] 4.1 Edit "You pay", find % off `(Playwright, Chromium and WebKit)`
+- [x] 4.2 Find original price, with and without tax `(Playwright, Chromium and WebKit)`
+- [x] 4.3 `≈`, "more than the original price", 100% off handled `(Playwright, Chromium and WebKit)`
+- [x] 4.4 Quantity and deal presets `(Playwright, Chromium and WebKit)`
+- [x] 4.5 Custom deal, per-item price, "No saving" `(Playwright, Chromium and WebKit)`
+- [x] 4.6 Deal + stacked discounts + tax matches vector 17 on screen `(Playwright, Chromium and WebKit)`
 
 ## Phase 5: Offline and sharing
-- [ ] 5.1 Service worker; updates never interrupt a calculation
-- [ ] 5.2 App manifest, icons, Home Screen install on iOS and Android
-- [ ] 5.3 Quiet install hint, never on first visit
-- [ ] 5.4 Share link and text receipt, with copy fallback
-- [ ] 5.5 Malformed and hostile links are harmless (tested)
-- [ ] 5.6 Everything works in aeroplane mode
+- [x] 5.1 Service worker; updates never interrupt a calculation `(Playwright, Chromium and WebKit, two builds)`
+- [ ] 5.2 App manifest, icons, Home Screen install on iOS and Android **Missing:** manifest and icons are done; a Home Screen install on real phones is not checked
+- [x] 5.3 Quiet install hint, never on first visit `(Playwright, Chromium and WebKit)`
+- [x] 5.4 Share link and text receipt, with copy fallback `(Playwright, Chromium and WebKit)`
+- [x] 5.5 Malformed and hostile links are harmless (tested) `(fuzzed in unit tests, and Playwright, Chromium and WebKit)`
+- [ ] 5.6 Everything works in aeroplane mode **Missing:** passes with the server stopped in Chromium and WebKit; not tried on a real phone
 
 ## Phase 6: Test and polish
 - [ ] 6.1 All PLAN section 8 budgets measured and met
@@ -108,12 +108,12 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 - [ ] 6.7 Design review of the finished build
 
 ## Phase 7: Launch
-- [ ] 7.1 Name and domain (owner)
-- [ ] 7.2 Three guide pages, help, plain-language privacy page
-- [ ] 7.3 Titles, descriptions, preview image, sitemap
-- [ ] 7.4 Security headers
-- [ ] 7.5 Live, then checked on real phones
-- [ ] 7.6 Feedback link works
+- [ ] 7.1 Name and domain (owner) **Missing:** calc.digitalsquare.ca and the working title "Discount Calculator" are in use for now; the final name and domain are open
+- [x] 7.2 Three guide pages, help, plain-language privacy page `(Playwright, Chromium and WebKit)`
+- [x] 7.3 Titles, descriptions, preview image, sitemap `(checked on the live site)`
+- [x] 7.4 Security headers `(checked on the live site)`
+- [ ] 7.5 Live, then checked on real phones **Missing:** live; the owner's phone works fine; more real phones to check
+- [ ] 7.6 Feedback link works **Missing:** a feedback address
 
 ## Phase 8: v1.1
 - [ ] 8.1 Compare A vs B
@@ -141,28 +141,35 @@ The plan is in [PLAN.md](PLAN.md). This file says where we are.
 | 2026-12-28 | The tax line shows the amount before tax ("on $44.80") | Shows all three figures without adding a line |
 | 2026-12-28 | If two prices are equally near in reverse, use the lower | It never sends someone over their budget. PLAN section 5 didn't cover this |
 | 2026-12-28 | Lime is for savings only, and errors aren't red | Keeps the one accent meaningful |
+| 2026-12-28 | Custom keypad confirmed | Works on the owner's phone and in the iPhone simulator |
+| 2026-12-28 | Reverse price: of several exact answers, show the roundest | $10.00 at 90% off reads $100.00, not $99.96 |
+| 2026-12-28 | IDR, HUF, COP, TWD, PKR and similar show no decimals | That is how shops price them |
+| 2026-12-28 | Tax rates can carry a future start date | Vietnam and Kazakhstan change on 1 January 2027, Japan's food rate in April 2027 |
+| 2026-12-28 | Hosted as static files on Cloudflare Workers at calc.digitalsquare.ca | Owner's choice of subdomain for now |
+| 2026-12-28 | HTML is sent with no-transform | Stops Cloudflare adding analytics and bot scripts, at the cost of HTML compression |
+| 2026-12-28 | Guide pages embed the calculator from 600px up | Phones get a static example and a link |
 
 ## Open questions
 
 | Question | Needed by |
 |---|---|
-| Hosting account (Cloudflare Pages suggested) | 0.7 |
-| Which real iPhone and Android phone can we test on? | 0.3 |
+| Which phone was tested, and is there a second one? | 0.3, 0.4 |
 | Name and domain | 7.1 |
 | Tip link, or nothing at all? | 7.2 |
 
 ## Known gaps
 
-- The Till receipt font measured 15.4 KB (basic letters, digits, main currency signs) against a 25 KB limit. Accented letters and other scripts are not included.
-- Mockups load fonts from Google Fonts. The real app must host its own.
-- Seed tax rates come from secondary sources and have not been checked against tax authorities (2.6).
+- The font has no ₹ ₩ ₺ ৳ signs. They come from fonts on the device and may look different on Android or Windows.
+- A few tax rates rest on older or indirect sources, and currency and tax type for unlisted countries are unchecked. See src/data/NOTES.md.
 - Research was desk-based. No users have been interviewed or timed yet (6.5).
-- Keypad behaviour on iOS is assumed, not tested (0.3).
+- JavaScript is 39.7 KB of the 40 KB limit, so there is little room for new features.
 
 ## Session log
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-28 | Owner | Tried the live site on their phone: the keypad works fine. |
+| 2026-12-28 | Claude (Opus, with Sonnet agents) | Phases 0 and 2–5 built, tested and put live at calc.digitalsquare.ca. |
 | 2026-12-28 | Owner | Approved the Till receipt design. Building goes to the coding agent. |
 | 2026-12-28 | Claude (Opus) | Tasks 1.3–1.10: 40 screens, tokens, shared styles and HANDOFF.md in `design/`. |
 | 2026-12-28 | Claude (Opus) | Task 1.1: three visual directions and a comparison page in `design/directions/`. |
